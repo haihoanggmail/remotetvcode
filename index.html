@@ -1,0 +1,1413 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>hachihi.vn Smart Remote</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="hachihi.vn"><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><meta name="theme-color" content="#0b5cc4">
+<style>
+body{--bg:#e9edf2;--card:#fff;--ink:#17202c;--main:#0b5cc4;--soft:#f1f3f6;margin:0;background:var(--bg);color:var(--ink);font:15px system-ui;padding-bottom:env(safe-area-inset-bottom)}
+body[data-theme=dawn]{--bg:#e8f3f1}body[data-theme=dusk]{--bg:#efebf6}
+body[data-theme=night]{--bg:#0d1117;--card:#171d27;--ink:#e8edf5;--soft:#242c39;color-scheme:dark}
+header{padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:900px;margin:auto}header b{font-size:18px;margin-right:auto}
+nav{display:flex;max-width:900px;margin:auto;padding:0 8px}nav button{flex:1;min-width:0;padding:9px 2px}
+main{max-width:900px;margin:auto;padding:10px}
+section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+button,input,select{font:inherit;padding:9px 12px;margin:3px;border:1px solid #8884;border-radius:10px;background:var(--soft);color:var(--ink);max-width:100%}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.on{background:var(--main);border-color:var(--main);color:#fff}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.tv{display:grid;gap:12px;justify-content:center;grid-template-columns:minmax(0,330px)}
+.tv>*{min-width:0}
+.remote{background:linear-gradient(100deg,#17181b,#33363d 45%,#1b1c20);color:#eee;border-radius:46px 46px 70px 70px;padding:18px 22px 30px;box-shadow:0 18px 40px #0006,inset 0 2px 1px #fff3,inset 0 -6px 14px #000a;align-self:start}
+.ir{width:8px;height:8px;border-radius:50%;background:#400;margin:0 auto 12px}.sending .ir{background:#f33;box-shadow:0 0 10px 3px #f33}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.remote button{margin:0;border:0;background:linear-gradient(#454950,#24262b);color:#f2f2f2;box-shadow:0 4px 0 #0b0b0d,inset 0 1px 0 #fff3;min-width:58px;height:58px;border-radius:50%;padding:0;font-size:20px}
+.remote button:active,.remote button.press{transform:translateY(3px);box-shadow:0 1px 0 #0b0b0d;filter:brightness(1.35)}
+.remote .power{background:linear-gradient(#e5484d,#9d1f24)}
+.ring{position:relative;width:min(100%,236px);aspect-ratio:1;margin:0 auto 16px;border-radius:50%;background:radial-gradient(#111 0 36%,#3a3d44 37%,#222429);box-shadow:0 5px 0 #0b0b0d,inset 0 1px 1px #fff4}
+.remote .ring button{position:absolute;min-width:0;width:32%;height:30%;background:none;box-shadow:none;border-radius:30%;color:#cfd2d8}
+.ring .u{top:1%;left:34%}.ring .d{bottom:1%;left:34%}.ring .l{left:1%;top:35%}.ring .rt{right:1%;top:35%}
+.remote .ring .ok{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:linear-gradient(#52565e,#292b31);box-shadow:0 3px 0 #000;font-weight:700}
+.rocker{display:flex;flex-direction:column;align-items:center;background:#202227;border-radius:32px;box-shadow:inset 0 2px 5px #000a;padding:4px;font-size:12px;gap:2px}
+.remote .rocker button{box-shadow:none}
+.col{display:flex;flex-direction:column;gap:14px}
+.num{display:grid;grid-template-columns:repeat(3,58px);gap:12px 24px;justify-content:center;margin-bottom:16px}
+#apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+.remote #apps button{border-radius:12px;height:40px;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:linear-gradient(#2f80ed,#0b4fae)}
+.brand{text-align:center;letter-spacing:.25em;font-weight:700;color:#9a9ea6;margin-top:18px;font-size:13px}
+body.mini .extra{display:none}
+#result{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:max-content;max-width:90vw;box-sizing:border-box;background:#111d;color:#fff;border-radius:12px;padding:10px 16px;white-space:pre-wrap;z-index:9;pointer-events:none}#result:empty{display:none}
+#console{white-space:pre-wrap;word-break:break-word;font-size:12px;height:220px;overflow:auto;background:#0d1117;color:#cbd5e1;border-radius:8px;padding:10px}
+#log{white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto}img{width:100%;border-radius:8px}[hidden]{display:none!important}
+@media(min-width:700px){.tv{grid-template-columns:330px minmax(0,1fr)}.remote{position:sticky;top:10px}}
+@media(orientation:landscape) and (max-height:500px){.tv{grid-template-columns:330px minmax(0,1fr)}.remote{position:static}}
+@media(max-width:360px){.remote{padding:16px 12px 24px}}
+#swipe{height:236px;margin-bottom:16px;border-radius:28px;background:#202227;box-shadow:inset 0 2px 8px #000;display:grid;place-items:center;text-align:center;color:#888e99;touch-action:none;user-select:none;-webkit-user-select:none}
+#back{position:fixed;top:8px;right:8px;z-index:8;display:none}
+body.only header,body.only nav,body.only .tv>div:not(.remote){display:none}
+body.only #back{display:block}
+body.only .tv{grid-template-columns:minmax(0,330px)}
+body.only main{padding:6px}
+body.only .remote{position:static}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+#gear{display:none}
+body.fold nav,body.fold #lang,body.fold #theme,body.fold #light,body.fold #pop{display:none}
+body.fold.menu nav{display:flex}body.fold.menu #lang,body.fold.menu #theme,body.fold.menu #light{display:inline-block}
+body.fold #gear{display:inline-block}
+@media(max-width:699px){header{padding:6px}header b{font-size:15px;width:100%}header button{flex:1}#gear{flex:0}main{padding:6px}}
+body.only{overflow-x:hidden}body.only .tv{gap:0}body.only .remote{margin:auto}
+.remote{display:flex;flex-direction:column}
+#skin2{position:fixed;top:8px;left:8px;z-index:8;display:none}body.only #skin2{display:block}
+#guide{font-size:18px;line-height:1.6}#guide h2{font-size:21px;margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--main)}#guide h2:first-child{margin-top:0}#guide ul{margin:0;padding-left:22px}#guide li{margin-bottom:8px}
+body.talking #result{font-size:22px;background:#c62828;bottom:45%}
+@media(min-width:700px){header,nav,main{max-width:none}.tv{grid-template-columns:auto minmax(0,1fr);justify-content:stretch}.remote{width:330px;box-sizing:border-box}body.only .tv{grid-template-columns:auto;justify-content:center}}
+/* Tông mặc định xanh dương - trắng */
+body{--bg:#eef5ff;--soft:#e8f1fd}
+body[data-theme=dawn]{--bg:#e6f7f4;--main:#0b7f73}body[data-theme=dusk]{--bg:#f2eefc;--main:#6d52a8}body[data-theme=night]{--bg:#0a1226;--card:#121d38;--soft:#1d2b4d;--main:#3b82f6}
+header{background:var(--main);color:#fff;max-width:none}
+.phonebox img{width:220px!important;height:220px;flex:none;background:#fff}
+#boxQR{text-align:center}#boxQR img{display:block;width:220px;height:220px;margin:10px auto;background:#fff}#boxQR code{word-break:break-all;font-size:12px}
+#boxTV{min-width:0}#file{width:100%;box-sizing:border-box;margin:8px 0}
+.phonebox{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+/* Máy tính: dàn đều hết bề ngang cửa sổ */
+@media(min-width:1000px){
+ body:not(.only) main{padding:14px;font-size:16px}
+ body:not(.only) .tv>div:not(.remote){display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-content:start;align-items:start}
+ [data-tab=dev]:not([hidden]),[data-tab=time]:not([hidden]),[data-tab=help]:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;align-items:start}
+}
+
+.remote{font-size:12px}
+.remote .r{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.remote button{min-width:50px;height:50px}
+.remote .mid{align-items:center}.remote .mid .rocker button{min-width:46px;height:46px}
+.remote .num{grid-template-columns:repeat(3,50px);gap:9px 34px}
+.remote .lb{display:flex;flex-direction:column;align-items:center;font-weight:700;gap:2px}
+.remote .holes{text-align:center;opacity:.7}
+.remote #mic{color:#1a73e8}.remote #mic.on{background:#c62828}
+/* Mẫu Đen: thân đen, nút đen, nút nguồn trắng */
+.remote.black{background:linear-gradient(100deg,#26272b,#3b3d42 45%,#2a2b2f);color:#eee;border-radius:34px}
+.remote.black button{background:#121316;color:#fff;box-shadow:0 3px 0 #000}
+.remote.black .power{background:#fff;color:#d9363e}
+.remote.black .ring{background:#121316}.remote.black .ring button{background:none;box-shadow:none}
+.remote.black .ring .ok{background:#1b1c20;border:2px solid #555;width:38%;height:38%}
+.remote.black .rocker,.remote.black #swipe{background:#121316;color:#aaa}
+/* Mẫu Xám: thân xám, nút đen, vòng điều hướng trắng, nút Home và micro trắng */
+.remote.grey{background:linear-gradient(100deg,#7c828d,#989eaa 45%,#80868f);color:#fff;border-radius:24px}
+.remote.grey button{background:#17181c;color:#fff;box-shadow:0 3px 0 #4a4e56}
+.remote.grey .power{color:#ff5a5f}
+.remote.grey .ring{background:#f7f8fa}.remote.grey .ring button{background:none;box-shadow:none;color:#666}
+.remote.grey .ring .ok{background:#17181c;color:#fff;width:40%;height:40%;left:30%;top:30%}
+.remote.grey button.home,.remote.grey #mic{background:#fff;color:#444}.remote.grey #mic{color:#1a73e8}.remote.grey #mic.on{background:#c62828;color:#fff}
+.remote.grey .rocker,.remote.grey #swipe{background:#6b717b;color:#fff}
+.remote.grey .ring{order:0}.remote.grey .fn{order:0}.remote.grey .nav{order:1}
+.remote.grey .ir,.remote.grey .top,.remote.grey .fn{order:-1}.remote.grey .mid,.remote.grey .num,.remote.grey .extra,.remote.grey .brand{order:2}
+.remote.black #apps button,.remote.grey #apps button{border-radius:12px;height:38px;background:#17181c}
+.remote.grey .brand{color:#fff}
+.pick{display:block;border:2px dashed var(--main);border-radius:10px;padding:14px;text-align:center;cursor:pointer}
+#queue{padding-left:24px;max-height:300px;overflow:auto}#queue li span{display:block;overflow-wrap:anywhere}#queue li.now{font-weight:700;color:var(--main)}#queue button{padding:5px 12px}
+#mat{background:#c62828;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:10px;text-align:center}
+.head{display:block;cursor:pointer}.head::before{content:'▾ '}.shut .head::before{content:'▸ '}.shut>:not(.head){display:none!important}
+#queue{margin:6px 0;padding-left:20px;max-height:260px}#queue li{display:flex;align-items:center;gap:3px;border-bottom:1px solid #8883;font-size:13px}
+#queue li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#queue button{padding:2px 7px;margin:2px 0;font-size:12px}
+#boxTV button{padding:6px 9px;margin:2px}.pick{padding:7px}
+body.noside:not(.only) .tv>div:not(.remote){display:none}body.noside:not(.only) .tv{grid-template-columns:auto;justify-content:center}
+@media(min-width:1000px){body:not(.only):not(.noside) .tv>div:not(.remote){display:flex;flex-wrap:wrap;align-items:flex-start}.tv>div:not(.remote)>*{flex:1 1 320px;min-width:0}.tv>div:not(.remote)>.shut,.tv>div:not(.remote)>details:not([open]){flex:0 0 auto}.tv>div:not(.remote)>[hidden]{display:none}}
+.lich{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #8884;padding:8px 0}.lich span{white-space:pre-line;overflow-wrap:anywhere;min-width:0}
+/* Thanh menu: chữ đậm, viền rõ, tab đang chọn nổi bật */
+nav button{font-weight:800!important;font-size:16px!important;opacity:1!important;background:var(--card)!important;color:var(--main)!important;border:2px solid var(--main)!important}
+nav button.on{background:var(--main)!important;color:#fff!important;box-shadow:0 3px 8px #0005}
+body[data-theme=night] nav button:not(.on){color:#dbe8ff!important}
+body.tcl #mic,body.tcl [data-k=DEL],body.tcl [data-k=SETTINGS],body.tcl #apps,body.tcl #urlGo,body.tcl #swipe{display:none!important}
+.tclOnly{display:none}body.tcl .tclOnly{display:inline-block}
+.remote.tcl .nhan{font-weight:700;letter-spacing:.2em;font-size:13px;opacity:.7}
+.remote.tcl .mau button{min-width:0;width:23%;height:14px;border-radius:7px;box-shadow:none}
+.mR{background:#d32f2f!important}.mG{background:#2e9d4b!important}.mY{background:#e6b800!important}.mB{background:#1e6fd9!important}
+.remote.tcl .ung{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.remote.tcl .ung button{width:auto;height:40px;border-radius:12px;font-size:13px;padding:0 6px}
+.remote.tcl .col{gap:10px}.remote.tcl .col button{min-width:50px;height:50px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.dg label{display:flex;flex-direction:column;font-size:13px;font-weight:600}.dg input,.dg select{margin:3px 0;width:100%;box-sizing:border-box}
+#dbar{position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0;border-bottom:2px solid var(--main);margin-bottom:6px}
+.dRow{padding:8px 4px;border-bottom:1px solid #8883}.dRow input{width:20px;height:20px}
+.tt{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff;background:#888}.ttStable{background:#2e9d4b}.ttBeta{background:#0a58ca}.ttExperimental{background:#d98a00}.ttPlanned{background:#777}
+.dv{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.dv .main{flex:1;min-width:170px}.dv small{display:block;opacity:.85}
+.st{font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap;background:#64748b}
+.st-connected{background:#15803d}.st-connecting,.st-reconnecting{background:#b45309}.st-pairing{background:#c2410c}.st-error,.st-offline{background:#b91c1c}.st-cast{background:#1d4ed8}
+.fd{border:1px solid #8883;border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fd .main{flex:1;min-width:200px}.fd small{display:block;opacity:.85}
+#dFilter{width:100%;box-sizing:border-box;margin:0 0 6px}
+
+/* ===== Giao diện mới: thanh trên cùng, menu thả xuống, bảng điều khiển ===== */
+header,#nav{display:none!important}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--card);border-bottom:1px solid #8883;box-shadow:0 2px 8px #0001}
+#top .brand2{display:flex;align-items:center;gap:8px;cursor:pointer;line-height:1.1;font-size:20px;background:none;border:0;padding:0;margin:0;color:var(--ink)}#top .brand2 small{display:block;font-size:12px;opacity:.7}#top .brand2 b{font-size:17px}
+#chip{display:flex;align-items:center;gap:6px;border:1px solid #8884;border-radius:999px;padding:5px 12px;margin:0;font-size:13px;background:var(--soft);white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:#999;display:inline-block;flex:none}.dot.ok{background:#2e9d4b}.dot.bad{background:#d32f2f}
+#menus{display:flex;gap:2px;margin-left:auto;align-items:center}
+.mn{position:relative}.mn>button{background:none;border:0;margin:0;padding:10px 12px;font-weight:600;color:var(--ink);border-radius:8px}.mn>button:hover,.mn.open>button{background:var(--soft)}
+.mn>button::after{content:' ▾';font-size:11px}
+.dd{display:none;position:absolute;top:100%;left:0;min-width:250px;background:var(--card);border:1px solid #8884;border-radius:12px;box-shadow:0 8px 24px #0003;padding:6px;z-index:30}
+.mn.open .dd{display:block}.dd button{display:block;width:100%;text-align:left;margin:0;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:500}.dd button:hover{background:var(--soft)}
+#top select{margin:0;padding:6px 8px}#top #light{margin:0}#hamb{display:none;margin:0}
+.dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.cd{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px #0001;border:1px solid #8882;margin:0 0 16px}
+.cd h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.qrRow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}.qrRow img{width:150px;border-radius:10px;border:1px solid #8883;background:#fff}
+.lk{display:flex;gap:6px;align-items:center;border:1px solid #8884;border-radius:10px;padding:4px 4px 4px 10px;background:var(--soft)}.lk code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.lk button{margin:0}
+.pill{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:8px;background:#e3f6ea;color:#16622f;font-size:13px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}.sum b{display:block;font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.03em}.sum div{overflow-wrap:anywhere}
+.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.qk button{margin:0;border-radius:10px}
+.page{max-width:900px;margin:auto}
+@media(min-width:1000px){[data-tab=remote].tv{grid-template-columns:auto minmax(0,1fr)!important}body .tv>div.dashR{display:block!important}}
+@media(max-width:999px){#hamb{display:block}#menus{display:none;position:absolute;left:0;right:0;top:100%;background:var(--card);flex-direction:column;align-items:stretch;padding:8px;border-bottom:1px solid #8884;box-shadow:0 8px 16px #0003;max-height:75vh;overflow:auto}
+#menus.open{display:flex}.dd{position:static;box-shadow:none;border:0;padding:0 0 0 12px}#top{flex-wrap:wrap;padding:8px 10px}#chip{max-width:150px}#top .brand2 small{display:none}
+.qrRow{grid-template-columns:1fr}#qrCard{display:none}.sum{grid-template-columns:1fr}}
+body.only #top{display:none}
+
+/* ===== Khôi phục tông màu theo giao diện (xanh dương, bình minh, hoàng hôn, đêm) ===== */
+#top{background:var(--main);color:#fff;border-bottom:0;box-shadow:0 3px 10px #0004}
+#top .brand2,#top .brand2 b,#top .brand2 small{color:#fff}
+#chip{background:#ffffff26;border:1px solid #ffffff66;color:#fff}
+.dot{box-shadow:0 0 0 2px #fff8}
+.mn>button{color:#fff;font-size:16px;font-weight:800;padding:11px 14px;opacity:1}
+.mn>button:hover,.mn.open>button{background:#ffffff33}
+.mn.act>button{background:#fff;color:var(--main);box-shadow:0 2px 6px #0004}
+.mn>button::after{color:inherit}
+#top select,#top #light,#hamb{background:#fff;color:var(--main);border:0;font-weight:700}
+.dd{background:var(--card);border:2px solid var(--main)}.dd button{color:var(--ink);font-weight:600}.dd button:hover{background:var(--main);color:#fff}
+.cd h3{color:var(--main)}.pill{border:1px solid var(--main)}
+@media(max-width:999px){#menus{background:var(--main);border-bottom:0}.dd{background:#ffffff1f;border:0}.dd button{color:#fff}.dd button:hover{background:#fff;color:var(--main)}.mn.act>button{background:#fff;color:var(--main)}}
+#tools{display:flex;align-items:center;gap:6px}
+#tools>button{margin:0;background:#ffffff26;color:#fff;border:1px solid #ffffff66;font-weight:700;padding:8px 12px}#tools>button:hover{background:#fff;color:var(--main)}
+.thm>button{background:#fff!important;color:var(--main)!important;margin:0;padding:8px 12px;font-weight:800}.thm>button::after{content:''}
+.thm .dd{left:auto;right:0;min-width:190px}
+@media(max-width:999px){#side{display:none}#only{font-size:0;padding:8px 12px}#only::before{content:'⛶';font-size:18px}.thm .dd{position:absolute;background:var(--card);border:2px solid var(--main);padding:6px}.thm .dd button{color:var(--ink)}#tools{margin-left:auto}#hamb{margin-left:0}}
+.mn>button,#tools>button,#chip{white-space:nowrap}.sep{border:0;border-top:1px solid #8886;margin:4px 0}
+@media(min-width:1000px) and (max-width:1500px){.mn>button{font-size:15px;padding:10px 9px}#chip{max-width:140px}#tools>button{padding:8px 9px;font-size:13px}}
+@media(max-width:520px){#top .brand2 b{display:none}#chip{max-width:105px;font-size:12px}#top{gap:6px;padding:8px}}
+
+/* V2.2 — giao diện gọn, chỉ thay đổi cách trình bày */
+*,*::before,*::after{box-sizing:border-box}
+body{--bg:#edf3fa;--soft:#edf3fa;--line:#d7e2ef;--muted:#526478;--main:#095bb9;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+body[data-theme=dawn]{--line:#c8e1dc;--muted:#376d65}
+body[data-theme=dusk]{--line:#dfd6ef;--muted:#62547d}
+body[data-theme=night]{--line:#304261;--muted:#b6c6df}
+body{min-width:0}
+#top{gap:10px;padding:10px clamp(12px,2vw,28px);box-shadow:0 1px 3px #0002;min-height:62px}
+#top .brand2{flex:none;gap:9px}#top .brand2 small{font-size:11px;opacity:.9}
+#top .brand2 b{font-size:17px;display:block}
+#top .brand2 img{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#fff}
+#chip{max-width:220px;min-height:36px;text-align:left;border-radius:8px}
+#chipTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menus{gap:3px}
+.mn>button{font-size:14px;font-weight:650;padding:9px 11px;min-height:40px}
+.mn.act>button{box-shadow:none}.mn>button::after{font-size:10px}.mn.direct>button::after{content:none}
+.dd{min-width:220px;border:1px solid var(--line);box-shadow:0 10px 26px #10223b22}
+.dd button{font-size:14px;line-height:1.4;white-space:normal}
+#tools>button,.thm>button{padding:8px 10px;min-height:38px}
+#tools #only{font-size:14px}
+main{width:100%;max-width:1440px!important;margin:auto;padding:clamp(12px,2.2vw,28px)!important}
+section,.cd{border:1px solid var(--line);box-shadow:0 2px 8px #17365708;border-radius:12px;padding:16px;margin-bottom:14px}
+section h3,.cd h3{margin:0 0 12px;font-size:16px;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700}
+button,input,select{border-radius:8px;border-color:var(--line);line-height:1.35;font-size:14px}
+button:not(.power):disabled{opacity:.5;cursor:not-allowed}
+button:not(:disabled):hover{filter:brightness(.97)}
+input,select{min-width:0}button{max-width:100%;white-space:normal}
+:focus-visible{outline-offset:3px}
+[data-tab]{min-width:0}
+[data-tab=remote].tv{grid-template-columns: minmax(0,1fr);gap:20px;justify-content:center;align-items:start}
+body:not(.only) .tv>div.dashR{display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;align-content:start}
+body:not(.only) .tv>div.dashR>*{min-width:0;margin:0;max-width:none;width:100%;flex:initial}
+body:not(.only) .tv>div.dashR>details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+body:not(.only) .tv>div.dashR>details>section{border:0;box-shadow:none;margin:10px 0 0;padding:0}
+body:not(.only) .tv>div.dashR>details>summary{padding:4px 0;font-size:15px}
+body:not(.only) .tv>div.dashR>[hidden],body.only .tv>div.dashR,body.noside:not(.only) .tv>div.dashR{display:none!important}
+body.only [data-tab=remote].tv,body.noside:not(.only) [data-tab=remote].tv{grid-template-columns:auto!important;justify-content:center}
+.remote{width:min(100%,330px);margin:0 auto;padding:16px 20px 19px;align-self:start;border-radius:30px;box-shadow:0 10px 22px #0003,inset 0 1px 0 #fff2}
+.remote.black{background:linear-gradient(155deg,#353a43,#22262d 75%);border-radius:30px}
+.remote.grey{border-radius:30px}
+.remote .ir{margin-bottom:9px;width:6px;height:6px}
+.remote .r{margin-bottom:10px;gap:8px}
+.remote button{height:45px;min-width:45px;font-size:18px;line-height:1;flex-shrink:0}
+.remote.black button{background:#15191f;box-shadow:0 2px 0 #090b0e,inset 0 1px 0 #ffffff0f}
+.remote.black .power{background:#d73c47;color:#fff}
+.remote .ring{width:min(100%,194px);margin-bottom:12px}
+.remote.black .ring{background:#1b2027;box-shadow:inset 0 1px 1px #ffffff18,0 2px 0 #0c0e13}
+.remote.black .ring .ok{background:#303742;border:1px solid #4e5867}
+.remote .rocker{padding:3px;gap:3px;font-size:10px}
+.remote .mid .rocker button,.remote.tcl .col button{min-width:44px;height:44px}
+.remote .num{grid-template-columns:repeat(3,45px);gap:8px 24px;margin-bottom:12px}
+.remote .brand{margin-top:9px;font-size:11px;letter-spacing:.15em}
+.remote.tcl .col{display:grid;grid-template-columns:repeat(2,44px);gap:8px}
+.remote.tcl .ung button{min-height:38px}
+#swipe{height:194px}.remote .holes{font-size:11px}
+#apps{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#apps button{white-space:nowrap;max-width:100%;min-width:0}
+.cd .sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sum>div{padding:12px;background:var(--soft);border-radius:9px;border:1px solid var(--line)}
+.sum b{font-size:12px;color:var(--muted);opacity:1;text-transform:none;letter-spacing:0;margin-bottom:3px}
+.sum span{font-weight:600;font-size:14px}
+.dash-status{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+.dash-status h2{font-size:20px;line-height:1.3;margin:0 0 3px;overflow-wrap:anywhere}
+.dash-status small{color:var(--muted);overflow-wrap:anywhere}
+.dash-status .st{font-size:12px;white-space:normal;max-width:100%}
+.qk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qk button{min-height:43px;text-align:left;padding:10px 12px}
+#powerShortcuts{margin-top:12px}#quick button{flex:1 1 auto;min-height:38px}#sSleepBtn{padding-top:12px;border-top:1px solid var(--line)}
+#sSleepBtn button{min-height:38px}
+#qrCard{display:block;padding:14px 16px}
+#qrCard[hidden]{display:none!important}
+#qrCard summary{font-weight:650;display:list-item;cursor:pointer}
+#qrCard .qrRow{margin-top:12px;grid-template-columns:136px minmax(0,1fr)}
+.qrRow img{display:block;width:136px;height:auto;margin:auto}
+.lk{min-width:0}.lk button{white-space:nowrap}
+#qrCard #newCode{margin-top:12px}
+#qrCard .pill{border:0;background:var(--soft);color:var(--ink);font-size:12px}
+#boxA #info p{margin:6px 0;color:var(--muted)}
+#quick{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#quick button{margin:0}
+#boxA input,#boxX input:not([type=time]){width:min(100%,370px)}
+#boxA section>div,#boxX section>div{min-width:0;margin:8px 0}
+#console,#log{overflow:auto;overflow-wrap:anywhere}
+#dbar{top:0;border-bottom:1px solid var(--line);padding:8px 0}
+.dv,.fd{padding:12px 4px;gap:10px}.dv .main,.fd .main{min-width:0;overflow-wrap:anywhere}
+.dv small,.fd small{color:var(--muted);opacity:1}
+.dg{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+#fNote,#fMsg,#scanMsg{overflow-wrap:anywhere;font-size:14px}
+#fFind{width:100%;margin:4px 0 12px}
+#guide{font-size:16px;line-height:1.65}#guide h2{font-size:19px}
+#qr2{max-width:100%;height:auto}
+[data-tab=dev]:not([hidden]),[data-tab=time]:not([hidden]),[data-tab=help]:not([hidden]){display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+[data-tab=dev]>section,[data-tab=time]>section,[data-tab=help]>section{min-width:0;margin:0}
+.page{max-width:1000px}
+#login{max-width:480px;margin-inline:auto}
+#mat{font-size:14px;border-radius:8px;margin-bottom:14px}
+#mat button{min-height:34px}
+#skin2,#back{min-height:40px}
+@media(min-width:760px){
+  body:not(.only):not(.noside) [data-tab=remote].tv{grid-template-columns: minmax(0,350px) minmax(0,1fr)!important}
+  .remote{position:sticky;top:78px}
+  [data-tab=time]:not([hidden]),[data-tab=help]:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1080px){
+  [data-tab=dev]:not([hidden]){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+}
+@media(max-width:1250px){
+  #hamb{display:block;min-height:38px}
+  #menus{display:none;position:absolute;top:100%;right:12px;left:auto;width:min(390px,calc(100vw - 24px));flex-direction:column;align-items:stretch;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;max-height:75dvh;overflow:auto}
+  #menus.open{display:flex}
+  #menus .mn>button{color:var(--ink);width:100%;text-align:left;background:var(--soft)}
+  #menus .mn.act>button{background:var(--main);color:white}
+  #menus .dd{position:static;border:0;box-shadow:none;background:var(--card);padding:3px 0 3px 8px}
+  #menus .dd button{color:var(--ink)}#menus .dd button:hover{background:var(--soft);color:var(--ink)}
+  #tools{margin-left:auto}
+}
+@media(max-width:759px){
+  #top{gap:7px;padding:8px 10px;flex-wrap:wrap;min-height:54px}
+  #top .brand2 small{display:block;font-size:10px}#top .brand2 b{font-size:14px}
+  #top .brand2 img{width:30px;height:30px}
+  #chip{order:5;max-width:100%;width:100%;min-height:32px}
+  #tools{gap:4px}#tools #only{font-size:0;min-width:38px;padding:7px 9px}#tools #only::before{content:'⛶';font-size:18px}
+  #tools>button,#hamb,.thm>button{padding:7px 9px}
+  body:not(.only):not(.noside) [data-tab=remote].tv{grid-template-columns:minmax(0,1fr)!important}
+  .remote{position:static;max-width:330px}
+  main{padding:10px!important}
+  #qrCard .qrRow{grid-template-columns:minmax(0,1fr)}
+  section,.cd{padding:12px}.qk button{font-size:13px}
+  .dv .st{font-size:12px}.dv .main{flex-basis:130px}
+}
+@media(max-width:359px){#top .brand2 small{display:none}#top .brand2 b{font-size:13px}.cd .sum{grid-template-columns:1fr}.remote{padding:12px 15px}}
+body.only main{padding:7px!important}
+body.only .remote{position:static}
+body.only #top{display:none!important}
+
+/* v2.3: desktop 3 columns, mobile remote first */
+body{--accent:#1764d0;--accent-soft:#dbeafe;--accent-ink:#174eaa;--good:#15803d}
+body[data-theme=night]{--accent:#60a5fa;--accent-soft:#233a62;--accent-ink:#dbeafe;--good:#86efac}
+#top{min-height:66px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 2px 8px #152c4d0a;gap:12px;padding:10px clamp(12px,2.5vw,32px)}
+#top .brand2,#top .brand2 b,#top .brand2 small{color:var(--ink)}#top .brand2 img{width:37px;height:37px;border-radius:10px}
+#top .brand2 b{font-size:16px;font-weight:800;letter-spacing:.02em}#top .brand2 small{font-size:11px}
+#top #menus{display:flex;position:static;flex-direction:row;width:auto;align-items:center;margin:0 auto;gap:4px;padding:0;border:0;box-shadow:none;overflow:visible;background:none;max-height:none}
+#top .v23-nav{background:transparent;color:var(--muted);border:0;white-space:nowrap;font-weight:650;padding:10px 12px;margin:0;min-height:40px}
+#top .v23-nav.active{background:var(--accent-soft);color:var(--accent-ink)}
+#top #chip{width:auto;max-width:190px;background:var(--soft);color:var(--ink);border:1px solid var(--line);min-height:38px;font-size:13px;order:initial}
+#tools{gap:6px;margin:0}#tools>button,#tools .mn>button{background:var(--soft);color:var(--ink);border:1px solid var(--line);min-height:38px;min-width:38px;padding:7px 10px;font-size:14px}
+#tools .mn>button:after{content:none}.v23-more .dd{position:absolute;top:100%;right:0;left:auto;min-width:220px;background:var(--card);color:var(--ink)}
+#tools .v23-more .dd button{color:var(--ink);background:transparent;text-align:left;white-space:normal}
+#tools .v23-more .dd button:hover{background:var(--soft)}
+main{max-width:1500px!important;padding:24px!important}
+body:not(.only):not(.noside) [data-tab=remote].tv{grid-template-columns:minmax(220px,260px) minmax(295px,340px) minmax(320px,1fr)!important;gap:20px;align-items:start}
+.v23-rail{grid-column:1;min-width:0;margin:0;padding:14px;position:sticky;top:84px}
+.tv>.remote{grid-column:2;width:min(100%,330px);align-self:start;position:sticky;top:84px;max-width:330px}
+.tv>.dashR{grid-column:3}
+.railHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}.railHead h3{font-size:15px;margin:0}
+.railAdd{padding:4px 10px;margin:0;background:var(--accent-soft);color:var(--accent-ink);border:0;font-size:20px;height:34px;min-width:34px}
+#targetToggle{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;margin:0 0 12px;padding:11px 12px;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--line);min-height:54px}
+#targetToggle span:first-child{min-width:0}#targetName,#targetStatus{display:block;overflow:hidden;text-overflow:ellipsis}#targetName{font-size:15px}#targetStatus{font-size:12px;margin-top:2px;color:var(--muted)}
+#targetChevron{display:none;font-size:19px}
+.railMode{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);padding:3px;border-radius:9px;margin-bottom:10px;gap:3px}
+.railMode button{margin:0;padding:8px 4px;border:0;background:transparent;color:var(--muted);font-size:13px;min-height:36px;white-space:nowrap}
+.railMode button.active{background:var(--card);color:var(--accent-ink);box-shadow:0 1px 4px #0001;font-weight:700}
+#railDevices,#railGroups{display:grid;gap:7px}.railDevice,.railGroup{display:flex;align-items:center;min-width:0;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:1px}
+.railDevice.selected{background:var(--accent-soft);border-color:var(--accent)}
+.railChoice,.groupChoice{display:flex;gap:8px;align-items:center;text-align:left;flex:1;min-width:0;border:0;background:none;color:var(--ink);padding:10px 5px 10px 8px;margin:0;min-height:54px}
+.railIcon{font-size:17px;color:var(--accent-ink);flex:none}.railText{min-width:0}.railText b,.railText small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.railText b{font-size:13px}.railText small{font-size:11px;color:var(--muted);margin-top:3px}.railText small.good{color:var(--good)}
+.star{flex:none;width:31px;min-height:38px;border:0;background:transparent;padding:3px;margin:0;color:var(--muted);font-size:20px}.star[aria-pressed=true]{color:#e5a300}
+#groupTools{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}#groupTools button{font-size:12px;padding:7px;margin:0}#saveGroup{background:var(--accent-soft);color:var(--accent-ink)}
+.railSub{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:700}.groupChoice{min-height:38px;font-size:13px}
+.railManage{margin:12px 0 0;padding:11px 7px;width:100%;color:var(--accent-ink);background:var(--soft);border:1px dashed var(--line);font-size:13px}
+#sumCard .dash-status{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#sumCard .dash-status h2{font-size:18px}#sumCard .dash-status small{font-size:13px;display:block;max-width:100%}
+#quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#quick button{padding:12px 4px;margin:0;font-size:14px;min-height:44px;font-weight:650}
+#quick button:first-child{background:#d1fae5;color:#065f46;border-color:#a7f3d0}#quick button:nth-child(2){background:#fee2e2;color:#991b1b;border-color:#fecaca}
+#appCard{border-top:1px solid var(--line);margin:14px 0 10px;padding-top:14px}
+#appCard h3,#sSleepBtn h3{font-size:14px;margin:0 0 8px;color:var(--ink)}
+#appGrid #apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#appGrid #apps button{min-height:42px;font-size:13px;margin:0;padding:7px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+#pinAccess{font-size:12px;color:var(--accent-ink);border:0;background:transparent;padding:6px 0}
+.qk button{min-height:46px;font-weight:600;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#sSleepBtn{padding:14px 0 0;margin-top:14px;border-top:1px solid var(--line)}#sSleepBtn [data-i=sleep]{display:none}
+#sSleepBtn button{min-height:40px;margin:3px;padding:8px 12px}#sSleepBtn #left{font-size:12px;color:var(--muted)}
+#v23State{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}#v23State summary{font-size:13px;color:var(--muted)}
+.capHint{padding:8px 10px;border-radius:8px;background:var(--soft);color:var(--muted);font-size:12px;margin:8px 0;line-height:1.4}
+#v23Num{order:2;height:39px;border-radius:9px;font-size:13px;min-width:0;width:100%;margin:0 0 10px;background:#394250;color:#fff}
+.remote .r{gap:6px}.remote .ring{margin:2px auto 10px}.remote button{min-width:46px;height:46px}.remote .ring button{height:30%}.remote .ring .ok{height:38%}
+.remote .r.mid{margin-bottom:9px}
+.remote .brand{margin-top:10px}
+#scheduleScope{background:var(--soft);border:1px solid var(--line);padding:10px 12px;border-radius:9px;margin:10px 0;display:flex;gap:6px;align-items:center;justify-content:space-between}
+#scheduleTargets{font-size:13px;font-weight:650;overflow-wrap:anywhere}#scheduleScope button{flex:none;margin:0;font-size:12px}
+#onlyApps{display:none}body.only #onlyApps{display:grid;grid-template-columns:1fr 1fr;gap:6px}#onlyApps button{border-radius:9px;min-height:36px;font-size:12px;width:100%;height:auto;padding:7px;white-space:normal}#stBtn #side,#stBtn #theme,#stBtn #lang{display:inline-block!important}.v23-bottom,.v23-only-target{display:none}body.only .v23-only-target{position:fixed;display:block;top:8px;left:54px;right:54px;text-align:center;color:var(--ink);font-size:12px;pointer-events:none;z-index:10;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.only .v23-rail{display:none!important}body.only .tv>.remote{grid-column:1;position:static;margin-top:24px}
+body.noside:not(.only) [data-tab=remote].tv{grid-template-columns:minmax(200px,260px) minmax(280px,330px)!important}
+#result:not(:empty){position:fixed;z-index:29;bottom:16px;right:14px;left:auto;transform:none;width:max-content;max-width:min(460px,calc(100vw - 28px));max-height:30vh;overflow:auto;box-shadow:0 5px 20px #0002;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:12px 16px;white-space:pre-wrap;font-size:13px;pointer-events:none}
+@media(max-width:1190px){
+ #top .v23-nav{padding:10px 8px;font-size:13px}#top #chip{max-width:135px}
+ main{padding:18px!important}
+ body:not(.only):not(.noside) [data-tab=remote].tv{grid-template-columns:minmax(200px,232px) minmax(275px,310px) minmax(270px,1fr)!important;gap:14px}
+}
+@media(max-width:990px){
+ #top .v23-nav{padding:9px 7px}#top #chip{display:none}#top{gap:8px}
+ body:not(.only):not(.noside) [data-tab=remote].tv{grid-template-columns:minmax(265px,330px) minmax(290px,1fr)!important}
+ .v23-rail{grid-column:1/-1;position:static;padding:12px}
+ .tv>.remote{grid-column:1}.tv>.dashR{grid-column:2}
+ .railHead{display:none}#targetChevron{display:block}#targetToggle{margin:0}
+ #railBody{display:none}.v23-rail.expanded #railBody{display:block;margin-top:10px}
+ #railDevices{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+ body.noside:not(.only) [data-tab=remote].tv{grid-template-columns:minmax(0,1fr)!important}.noside .tv>.remote{grid-column:1}
+}
+@media(max-width:760px){
+ body:not(.only){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ #top{padding:8px 12px;min-height:54px;flex-wrap:nowrap;justify-content:space-between}
+ #top .brand2 b{display:block;font-size:14px}#top .brand2 small{display:block;font-size:10px}#top .brand2 img{width:30px;height:30px}
+ #top #menus{display:none!important}#top #tools{margin-left:auto}#tools .v23-more>button{display:none}
+ #tools .v23-more .dd{position:fixed;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));right:10px;left:auto;width:min(310px,calc(100vw - 20px));max-height:65vh;overflow:auto;box-shadow:0 8px 32px #0004;border:1px solid var(--line);padding:6px}
+ #tools .v23-more.open .dd{display:block}
+ main{padding:10px 12px!important}
+ body:not(.only):not(.noside) [data-tab=remote].tv{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ .tv>.remote,.tv>.dashR,.v23-rail{grid-column:1;position:static}
+ .v23-rail{padding:0;border:none;background:transparent;box-shadow:none}#targetToggle{min-height:52px}
+ .v23-rail.expanded #railBody{padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ #railDevices{grid-template-columns:minmax(0,1fr)}.railChoice{min-height:52px}
+ .remote{padding:12px 18px 14px;max-width:330px;width:min(100%,330px);margin-inline:auto}
+ .remote .r{margin-bottom:8px}.remote button{min-width:46px;height:46px}.remote .ring{width:174px;height:174px;max-width:100%}
+ .remote .mid .rocker button,.remote.tcl .col button{height:44px;min-width:44px}
+ .remote .num{gap:8px 18px}.remote .brand{font-size:10px;margin-top:4px}
+ .remote .ir{margin-bottom:6px}.remote .extra{margin-top:0}
+ #v23Num{height:38px;margin-bottom:8px}
+ .v23-bottom{position:fixed;bottom:0;left:0;right:0;z-index:22;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -3px 14px #0001;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .v23-bottom button{border:0;margin:0;background:none;color:var(--muted);padding:5px 3px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;font-size:12px}
+ .v23-bottom b{font-size:20px;line-height:1}.v23-bottom button.active{color:var(--accent-ink);background:var(--accent-soft);font-weight:700}
+ body.only .v23-bottom{display:none}#result:not(:empty){bottom:calc(68px + env(safe-area-inset-bottom));max-height:23vh}body.only #result:not(:empty){bottom:12px}
+}
+@media(max-width:340px){.remote.tcl .rocker button{min-width:40px;width:40px}.remote.tcl .col{grid-template-columns:repeat(2,40px)}.remote.tcl .col button{min-width:40px;width:40px}main{padding:8px!important}.remote{padding:10px 13px 12px}.remote .r{gap:4px}.remote.tcl .col{gap:4px}.remote .ring{width:155px;height:155px}}
+
+
+#dai{margin-top:12px}#dai summary{font-weight:650;cursor:pointer}
+.scanPanel{display:grid;gap:9px;margin-top:10px}
+.scanPanel p,.scanPanel small{margin:0}
+.scanHint{display:block;color:var(--muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#daiR{width:100%;min-width:0;box-sizing:border-box;margin:0}
+#scanPresets,.scanActions{display:flex;flex-wrap:wrap;gap:6px}
+#scanPresets button,.scanActions button{margin:0;max-width:100%}
+#scanSummary{margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.scanLine{display:grid;gap:3px;padding:7px 0;border-bottom:1px solid var(--line)}
+.scanLine small{color:var(--muted);overflow-wrap:anywhere}
+#scanSummary>.scanHint{margin-top:8px}
+@media(max-width:700px){.scanActions button{flex:1 1 155px}.scanPanel{gap:8px}}
+
+/* v2.4.2: remote-only mode; controls stay inside the remote, not in floating panels. */
+.remote .remote-focus-toggle{
+ display:flex;align-items:center;justify-content:center;gap:7px;flex:none;order:-1;
+ width:100%;min-width:0;height:38px;margin:0 0 10px;padding:5px 9px;
+ border:1px solid #ffffff35;border-radius:12px;background:#1764d0;color:#fff;
+ font-size:13px;font-weight:700;box-shadow:none;line-height:1.15;
+}
+.remote .remote-focus-toggle:active{transform:none;filter:brightness(1.15)}
+html.remote-only,body.only{overflow:hidden;overscroll-behavior:none}
+body.only{padding:0!important}
+body.only #top,body.only header,body.only nav,body.only #v23Bottom,
+body.only #skin2,body.only #back,body.only #onlyTarget,body.only #onlyApps{display:none!important}
+body.only main{
+ display:flex;align-items:center;justify-content:center;
+ box-sizing:border-box;width:100%;max-width:none;min-height:0;
+ height:100vh;height:var(--remote-visible-height,100dvh);
+ padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+         max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;
+ margin:0;overflow:hidden;
+}
+body.only [data-tab=remote].tv:not([hidden]){
+ display:flex!important;align-items:center;justify-content:center;
+ width:100%;height:100%;min-width:0;min-height:0;gap:0;
+}
+body.only .tv>.remote:not([hidden]){
+ position:static;flex:0 0 auto;align-self:center;
+ width:min(330px,calc(100vw - 12px));max-width:none;box-sizing:border-box;margin:0;
+}
+body.only .remote .remote-focus-toggle{
+ height:34px;margin-bottom:8px;background:#363f4c;color:#fff;
+ font-weight:600;font-size:12px;
+}
+
+/* v2.4.3 — QR lớn, điều hướng dạng xổ xuống, nút nhanh ở góc phải. */
+#top{position:sticky;top:0;z-index:35;display:flex;flex-wrap:nowrap;gap:12px;min-height:64px;padding:10px clamp(12px,2vw,28px)}
+#top #menus{display:none!important}
+#top #chip{margin-left:auto}
+#top #tools{display:flex;align-items:center;flex:0 0 auto;gap:7px;margin-left:auto}
+#top #tools .top-quick{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:8px 12px;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:650;white-space:nowrap}
+#top .top-quick .head-icon{font-size:21px;line-height:1}
+#top #tools .top-quick::after{content:none}
+#top #tools #fullQuick{background:var(--main);border-color:var(--main);color:#fff}
+#top #tools #v23More>button,#top #tools #themePicker>button{display:flex!important}
+#top #v23More,#top #themePicker{position:relative;flex:none}
+#top .head-dropdown{
+ display:none;position:absolute;top:calc(100% + 8px);right:0;left:auto;
+ width:min(300px,calc(100vw - 24px));min-width:0;max-height:min(70dvh,500px);
+ overflow:auto;padding:6px;background:var(--card);color:var(--ink);
+ border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #14283c30;
+}
+#top #v23More.open .head-dropdown,#top #themePicker.open .head-dropdown{display:grid;gap:3px}
+#top .head-dropdown button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:42px;text-align:left;margin:0;padding:10px 12px;border-radius:8px;border:0;background:transparent;color:var(--ink);white-space:normal;font-size:14px}
+#top .head-dropdown button:hover,#top .head-dropdown button:focus-visible{background:var(--soft)}
+#top .head-dropdown button[aria-current=page],#top .head-dropdown button[aria-checked=true]{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+#themePicker .head-dropdown{width:min(225px,calc(100vw - 24px))}
+#top #tools .top-quick[aria-expanded=true]{background:var(--accent-soft);color:var(--accent-ink)}
+#v23Bottom,.remote .remote-focus-toggle,#stBtn #theme,#stBtn #only{display:none!important}
+body:not(.only){padding-bottom:env(safe-area-inset-bottom)}
+#result:not(:empty){bottom:calc(12px + env(safe-area-inset-bottom))}
+#qrCard{padding:18px;display:block;text-align:center}
+#qrCard h3{font-size:19px;letter-spacing:normal;text-transform:none;margin:0 0 3px;font-weight:750}
+#qrCard .qr-hint{font-size:13px;color:var(--muted);margin:0 0 13px}
+#qrCard .qrRow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0}
+#qrCard #qrBox{display:grid;place-items:center;min-width:0}
+#qrCard #qr{display:block;width:min(100%,300px);height:auto;aspect-ratio:1;max-width:100%;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px;margin:0 auto}
+#qrCard #qr:not([src]){visibility:hidden}
+#qrCard .lk{margin-top:4px;text-align:left}
+#qrCard .lk code{white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35;font-size:12px;max-height:4.2em;overflow:auto}
+#qrCard #newCode{margin:10px 0 0;font-size:12px}
+#sumCard{padding:0;overflow:hidden}
+#sumCard>.dash-fold{margin:0;padding:0 14px;border-bottom:1px solid var(--line)}
+#sumCard>.dash-fold:last-child{border-bottom:0}
+#sumCard>.dash-fold>summary{display:flex;align-items:center;justify-content:space-between;min-height:49px;font-size:14px;list-style:none;cursor:pointer}
+#sumCard>.dash-fold>summary::-webkit-details-marker{display:none}
+#sumCard>.dash-fold>summary::after{content:'⌄';font-size:20px;color:var(--muted)}
+#sumCard>.dash-fold[open]>summary::after{content:'⌃'}
+#sumCard>.dash-fold>div{padding:4px 0 12px}
+#sumCard .dash-status{padding-bottom:7px;margin-bottom:8px;gap:5px}
+#sumCard .dash-status h2{font-size:14px}
+#sumCard #appCard,#sumCard #sSleepBtn,#sumCard #v23State{margin-top:4px;padding-top:6px;border-top:0}
+#sumCard #sSleepBtn h3{display:none}
+body.only #back{
+ display:grid!important;place-items:center;position:fixed;right:max(8px,env(safe-area-inset-right));
+ top:max(6px,env(safe-area-inset-top));z-index:45;width:42px;height:42px;min-height:42px;
+ margin:0;padding:0;border-radius:10px;border:1px solid var(--line);
+ background:var(--card);color:var(--ink);font-size:24px;line-height:1;
+}
+body.only main{padding-top:max(50px,calc(env(safe-area-inset-top) + 48px))!important}
+@media(max-width:760px){
+ #top{padding:7px 8px;gap:5px;min-height:58px}
+ #top .brand2{gap:5px;min-width:0}
+ #top .brand2 img{width:30px;height:30px}
+ #top .brand2 b{font-size:13px}#top .brand2 small{font-size:9px;display:block}
+ #top #chip{display:none}
+ #top #tools{gap:5px}
+ #top #tools .top-quick{padding:7px 8px;min-width:44px;min-height:44px}
+ #top .head-label{display:none}
+ #top #v23More .head-label{display:inline;font-size:12px}
+ #top #v23More .top-quick{gap:4px}
+ #top #v23More .head-dropdown,#top #themePicker .head-dropdown{position:absolute;top:calc(100% + 8px);bottom:auto;right:0;left:auto;max-height:70dvh}
+ #top #v23More .head-dropdown{right:-100px}
+ #top #themePicker .head-dropdown{right:-49px}
+}
+@media(max-width:345px){#top .brand2 small{display:none}#top #v23More .head-label{display:none}}
+
+/* v2.4.4: Ban ngày xanh dương - trắng rõ ràng. Không đổi màu thân remote hoặc các theme khác. */
+body[data-theme=day]{
+ --bg:#e8f2ff;--card:#fff;--soft:#eef6ff;--ink:#16365e;--muted:#4b6688;
+ --main:#0a5fc9;--accent:#0a5fc9;--accent-soft:#dcecff;--accent-ink:#1053aa;
+ --line:#c9def7;color-scheme:light;
+}
+body[data-theme=day] #top{background:#0b5fc5;color:#fff;border-bottom:1px solid #084ca8;box-shadow:0 3px 12px #0b5fc52b}
+body[data-theme=day] #top .brand2,body[data-theme=day] #top .brand2 b,body[data-theme=day] #top .brand2 small{color:#fff}
+body[data-theme=day] #top #chip{background:#ffffff20;border-color:#ffffff55;color:#fff}
+body[data-theme=day] #top #tools .top-quick{background:#fff;border-color:#cfe2ff;color:#095bb9}
+body[data-theme=day] #top #tools .top-quick[aria-expanded=true]{background:#dcedff;color:#0b4c99}
+body[data-theme=day] #top #tools #fullQuick{background:#073e91;border-color:#b4d4ff;color:#fff}
+body[data-theme=day] #qrCard{border-color:#bcd7fa}
+body[data-theme=day] #qrCard h3{color:#0a5fc9}
+</style>
+<body><header><b>hachihi.vn Smart Remote</b><select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select><button id="upd" hidden>⬆ Cập nhật</button><button id="side">◧ Ẩn cột</button><button id="fold">⊟ Thu gọn</button><button id="only">⛶ Vừa màn hình</button><button id="lay">📺 Remote: Tự động</button><button id="skin">🎨 Kiểu remote</button><button id="gear" title="Cài đặt / Settings">⚙</button><button id="pop">⧉ Cửa sổ nhỏ</button><button id="light">☀/🌙</button><select id="theme"></select></header>
+<button id="skin2" title="Đổi kiểu / Style">🎨</button><button id="back" title="Hiện đầy đủ / Full view">✕</button><nav id="nav"></nav><main>
+<section id="login" hidden><input id="token" type="password"><button id="go" data-i="connect"></button></section>
+<div id="result" aria-live="polite"></div>
+<div data-tab="remote" class="tv">
+<div class="remote" id="pad"><button type="button" class="remote-focus-toggle" aria-pressed="false">⛶ Thu gọn · Toàn màn hình</button><div class="ir"></div>
+<div class="r top"><span class="lb">BOX<button data-k="POWER" class="power" aria-label="Nguồn / Power" title="Nguồn / Power">⏻</button></span><span class="holes">• •<br>MIC</span><button id="touch" aria-label="Vuốt / Touchpad" title="Vuốt / Touchpad" aria-pressed="false">👆</button></div>
+<div class="r fn"><button data-k="SETTINGS" class="" aria-label="Cài đặt / Settings" title="Cài đặt / Settings">SET</button><button data-k="MENU" class="" aria-label="Menu" title="Menu">☰</button></div>
+<div class="r nav"><button data-k="SOURCE" class="tclOnly" aria-label="Nguồn vào">⎆</button><button data-k="BACK" class="" aria-label="Quay lại / Back" title="Quay lại / Back">←</button><button data-k="HOME" class="home" aria-label="Trang chủ / Home" title="Trang chủ / Home">⌂</button></div>
+<div id="swipe" hidden>↕ ↔<br>OK</div><div class="ring"><button data-k="DPAD_UP" class="u" aria-label="Lên / Up" title="Lên / Up">▲</button><button data-k="DPAD_LEFT" class="l" aria-label="Trái / Left" title="Trái / Left">◀</button><button data-k="DPAD_CENTER" class="ok" aria-label="OK" title="OK">OK</button><button data-k="DPAD_RIGHT" class="rt" aria-label="Phải / Right" title="Phải / Right">▶</button><button data-k="DPAD_DOWN" class="d" aria-label="Xuống / Down" title="Xuống / Down">▼</button></div>
+<div class="r mid"><div class="rocker"><button data-k="CHANNEL_UP" class="" aria-label="CH +" title="CH +">︿</button>CH<button data-k="CHANNEL_DOWN" class="" aria-label="CH −" title="CH −">﹀</button></div><button id="mic" class="mic" aria-label="Giữ để nói / Hold to talk" title="Giữ để nói / Hold to talk" style="touch-action:none">🎤</button><div class="rocker"><button data-k="VOLUME_UP" class="" aria-label="Vol +" title="Vol +">＋</button>VOL<button data-k="VOLUME_DOWN" class="" aria-label="Vol −" title="Vol −">−</button></div></div>
+<div class="num" id="num"><button data-k="KEYCODE_1" class="" aria-label="1" title="1">1</button><button data-k="KEYCODE_2" class="" aria-label="2" title="2">2</button><button data-k="KEYCODE_3" class="" aria-label="3" title="3">3</button><button data-k="KEYCODE_4" class="" aria-label="4" title="4">4</button><button data-k="KEYCODE_5" class="" aria-label="5" title="5">5</button><button data-k="KEYCODE_6" class="" aria-label="6" title="6">6</button><button data-k="KEYCODE_7" class="" aria-label="7" title="7">7</button><button data-k="KEYCODE_8" class="" aria-label="8" title="8">8</button><button data-k="KEYCODE_9" class="" aria-label="9" title="9">9</button><button data-k="VOLUME_MUTE" class="" aria-label="Tắt tiếng / Mute" title="Tắt tiếng / Mute">🔇</button><button data-k="KEYCODE_0" class="" aria-label="0" title="0">0</button><button data-k="DEL" class="" aria-label="Xóa / Delete" title="Xóa / Delete">⌫</button></div>
+<div class="extra"><div class="r"><button data-k="MEDIA_REWIND" class="" aria-label="Tua lại / Rewind" title="Tua lại / Rewind">⏪</button><button data-k="MEDIA_PLAY_PAUSE" class="" aria-label="Phát / Play" title="Phát / Play">⏯</button><button data-k="MEDIA_FAST_FORWARD" class="" aria-label="Tua tới / Forward" title="Tua tới / Forward">⏩</button></div><div id="apps"></div></div>
+<div class="brand">hachihi.vn</div></div>
+<div class="remote tcl" id="padT" hidden><button type="button" class="remote-focus-toggle" aria-pressed="false">⛶ Thu gọn · Toàn màn hình</button><div class="ir"></div>
+<div class="r"><button data-k="VOLUME_MUTE" class="" aria-label="Tắt tiếng" title="Tắt tiếng">🔇</button><span class="nhan">TV TCL</span><button data-k="POWER" class="power" aria-label="Nguồn" title="Nguồn">⏻</button></div>
+<div class="r"><button data-k="SOURCE" class="" aria-label="Nguồn vào / Input" title="Nguồn vào / Input">⎆</button><button data-k="MENU" class="" aria-label="Menu" title="Menu">☰</button></div>
+<div class="ring"><button data-k="DPAD_UP" class="u" aria-label="Lên" title="Lên">▲</button><button data-k="DPAD_LEFT" class="l" aria-label="Trái" title="Trái">◀</button><button data-k="DPAD_CENTER" class="ok" aria-label="OK" title="OK">OK</button><button data-k="DPAD_RIGHT" class="rt" aria-label="Phải" title="Phải">▶</button><button data-k="DPAD_DOWN" class="d" aria-label="Xuống" title="Xuống">▼</button></div>
+<div class="r"><button data-k="BACK" class="" aria-label="Quay lại" title="Quay lại">↩</button><button data-k="HOME" class="" aria-label="Trang chủ" title="Trang chủ">🏠</button><button data-k="SMARTTV" class="" aria-label="Smart TV" title="Smart TV">▦</button></div>
+<div class="r"><div class="rocker"><button data-k="VOLUME_UP" class="" aria-label="Vol +" title="Vol +">＋</button>VOL<button data-k="VOLUME_DOWN" class="" aria-label="Vol −" title="Vol −">−</button></div>
+<div class="col"><button data-k="INFO" class="" aria-label="Thông tin" title="Thông tin">ⓘ</button><button id="numTBtn" aria-label="123">123</button><button data-k="SETTINGS" class="" aria-label="Cài đặt" title="Cài đặt">⚙</button><button data-k="TV" class="" aria-label="Truyền hình" title="Truyền hình">📡</button></div>
+<div class="rocker"><button data-k="CHANNEL_UP" class="" aria-label="CH +" title="CH +">︿</button>CH<button data-k="CHANNEL_DOWN" class="" aria-label="CH −" title="CH −">﹀</button></div></div>
+<div class="num" id="numT" hidden><button data-k="KEYCODE_1" class="" aria-label="1" title="1">1</button><button data-k="KEYCODE_2" class="" aria-label="2" title="2">2</button><button data-k="KEYCODE_3" class="" aria-label="3" title="3">3</button><button data-k="KEYCODE_4" class="" aria-label="4" title="4">4</button><button data-k="KEYCODE_5" class="" aria-label="5" title="5">5</button><button data-k="KEYCODE_6" class="" aria-label="6" title="6">6</button><button data-k="KEYCODE_7" class="" aria-label="7" title="7">7</button><button data-k="KEYCODE_8" class="" aria-label="8" title="8">8</button><button data-k="KEYCODE_9" class="" aria-label="9" title="9">9</button><button data-k="KEYCODE_0" class="" aria-label="0" title="0">0</button></div>
+<div class="r"><button data-k="MEDIA_REWIND" class="" aria-label="Tua lại" title="Tua lại">⏪</button><button data-k="MEDIA_PLAY_PAUSE" class="" aria-label="Phát / Dừng" title="Phát / Dừng">⏯</button><button data-k="MEDIA_FAST_FORWARD" class="" aria-label="Tua tới" title="Tua tới">⏩</button></div>
+<div class="r mau"><button data-k="RED" class="mR" aria-label="Đỏ" title="Đỏ"></button><button data-k="GREEN" class="mG" aria-label="Xanh lá" title="Xanh lá"></button><button data-k="YELLOW" class="mY" aria-label="Vàng" title="Vàng"></button><button data-k="BLUE" class="mB" aria-label="Xanh dương" title="Xanh dương"></button></div>
+<div class="ung"><button data-k="YOUTUBE" class="" aria-label="YouTube" title="YouTube">YouTube</button><button data-k="ALLAPP" class="" aria-label="Tất cả ứng dụng" title="Tất cả ứng dụng">Ứng dụng</button><button data-k="APPSTORE" class="" aria-label="Kho ứng dụng" title="Kho ứng dụng">Cửa hàng</button><button data-k="GUIDE" class="" aria-label="Hướng dẫn chương trình" title="Hướng dẫn chương trình">Hướng dẫn</button></div>
+<div class="brand">hachihi.vn</div></div>
+<div><details open id="boxA"><summary>📺 Box &amp; lối tắt</summary><section><div id="info"></div><div id="quick"></div><button id="cmd">🗣 Lệnh cho app</button><button id="pin" data-i="pin"></button><button id="unpin" data-i="unpin"></button>
+<div><input id="text" maxlength="200"><button id="sendText" class="on" data-i="type"></button></div>
+<div><input id="yt" maxlength="60"><button id="ytGo" class="on" data-i="yt"></button></div>
+<div><span data-i="sleep"></span> <button data-sleep="30">30′</button><button data-sleep="60">60′</button><button data-sleep="0">✕</button> <b id="left"></b></div></section>
+</details><section id="boxTV"><b data-i="castTitle"></b>
+<div id="drop"><label class="pick"><span data-i="qAdd"></span><input type="file" id="file" multiple hidden accept="video/*,audio/*,image/*,.mkv,.flac,.srt,.vtt"></label></div>
+<p id="queueScope" class="muted">Hàng đợi dùng chung trên máy chủ.</p><ol id="queue"></ol><div>🖼 Giây mỗi ảnh <input type="number" id="sec" value="10" min="3" max="600" style="width:80px"></div>
+<div><button id="castGo" class="on" data-i="castGo"></button><button data-q="prev">⏮</button><button data-cast="back">⏪ 30s</button><button data-cast="toggle">⏯</button><button data-cast="next">30s ⏩</button><button data-q="next">⏭</button><button data-q="stop">⏹</button></div>
+<div><label><input type="checkbox" id="repeat"><span data-i="qRepeat"></span></label><button data-q="clear">🗑 <span data-i="qClear"></span></button></div>
+<p id="castMsg" aria-live="polite"></p></section><details id="boxX" class="extra" open><summary>✨ Tiện ích</summary><section>
+<b>🔗 Gửi link lên TV</b><div><input id="url" placeholder="https://..."><button id="urlGo" class="on">Mở trên TV</button></div>
+<b>⭐ Kênh yêu thích</b><div id="kenh"></div><button id="kAdd">＋ Kênh</button><button id="kDel">－ Xóa</button><br>
+<b>🎬 Kịch bản một chạm</b><div id="canh"></div><button id="cAdd">＋ Kịch bản</button><button id="cDel">－ Xóa</button><br>
+<b>🔒 Khoá trẻ em</b> <small id="lockState"></small><div>Được xem từ <input type="time" id="kFrom" value="06:00"> đến <input type="time" id="kTo" value="21:00"></div>
+<button id="lockOn" class="on">Bật / lưu</button><button id="lockMore">+30 phút</button><button id="lockOff">Tắt khoá</button></section></details><section id="boxQR" hidden><b data-i="qrTitle"></b><img id="qr" alt="QR"><code id="phoneQR"></code><p><small data-i="addHome"></small></p><button id="newCode" data-i="newCode" hidden></button></section><details id="boxC" open hidden><summary>🖥 Nhật ký kết nối</summary><section><p>📱 <code id="link" style="word-break:break-all"></code> <button id="copy">Sao chép</button></p><pre id="console"></pre><button id="stopApp">⏻ Tắt ứng dụng</button></section></details></div></div>
+<div data-tab="dev" hidden><section><input id="dFilter"><div id="list"></div><button id="scan"></button><button id="addAll" hidden></button><p id="scanMsg" aria-live="polite"></p><details id="dai"><summary id="scanExtraTitle">🌐 Quét thêm dải IP</summary>
+<div class="scanPanel">
+<p id="scanLanHint" class="scanHint">Đang đọc mạng máy chủ…</p>
+<p id="scanNetworkHelp" class="scanHint">Chỉ dùng với mạng được phép truy cập. Khác subnet cần router/firewall cho phép kết nối; không phải cứ có dải IP là tìm được TV.</p>
+<div id="scanPresets"></div>
+<label for="daiR" id="scanInputLabel">Dải IP bổ sung (CIDR)</label><input id="daiR" placeholder="192.168.1.0/24, 192.168.0.0/24" maxlength="320" autocomplete="off">
+<small id="scanFormatHelp" class="scanHint">Ngăn cách bằng dấu phẩy; ví dụ /24 quét 254 IP, /32 quét một IP. Tối đa 8 dải và 2.048 địa chỉ mỗi lượt.</small>
+<div class="scanActions"><button id="scanWide" class="on" type="button">🔍 Quét LAN + dải bổ sung</button><button id="daiS" type="button">Lưu dải IP</button></div>
+<p id="daiM" aria-live="polite"></p></div></details><div id="scanSummary" hidden></div><div id="found"></div><details id="othersBox" hidden><summary data-i="others"></summary><div id="others"></div></details></section>
+<section><details><summary>📺 Thêm TV TCL (đời cũ, cổng 4123)</summary><p><small>Dùng khi TV không ghép nối được bằng Remote v2. Không cần mã PIN.</small></p>
+<input id="tName" placeholder="TV TCL"><input id="tIp" placeholder="192.168.1.39"><input id="tPort" type="number" value="4123" style="width:90px">
+<button id="tGo" class="on">Kiểm tra &amp; thử giảm âm lượng</button><p id="tMsg" aria-live="polite"></p></details></section><section><input id="name" placeholder="Box"><input id="ip" placeholder="192.168.1.100"><button id="add" data-i="add"></button><p id="checkMsg" aria-live="polite"></p></section>
+<section><button id="logs" data-i="logs"></button><pre id="log"></pre></section></div>
+<div data-tab="time" hidden><section><h3>➕ Đặt lịch mới</h3>
+<div><label><input type="radio" name="kieu" value="date" checked> Ngày cụ thể</label> <label><input type="radio" name="kieu" value="week"> Lặp theo thứ</label></div>
+<div><input type="date" id="nDate"><input type="time" id="nTime" step="1"></div><div id="nDays" hidden></div>
+<div><select id="nType"><option value="on">Bật Box</option><option value="off">Tắt Box</option><option value="app">Mở ứng dụng</option><option value="key">Nhấn nút</option><option value="link">Mở link</option></select><select id="nApp" hidden></select><select id="nKey" hidden></select><input id="nUrl" placeholder="https://..." hidden><button id="nStep">＋ Thêm thao tác</button></div>
+<ol id="nSteps"></ol><button id="nSave" class="on">💾 Lưu lịch</button></section><section><h3>📋 Danh sách lịch</h3><div id="lich"></div></section><section hidden><input id="time" type="time"><select id="job"></select><div id="days"></div><button id="addjob" class="on" data-i="addjob"></button><div id="jobs"></div></section></div>
+<div data-tab="help" hidden><section><div id="guide"></div><button id="feedback" class="on" data-i="feedback"></button></section>
+<div><section id="sys" hidden><label id="autoRow"><input type="checkbox" id="auto"><span data-i="auto"></span></label><div class="phonebox"><img id="qr2" alt="QR" width="220" height="220"><p><span data-i="phone"></span><br><code id="phone" style="word-break:break-all"></code></p></div><button id="quit" data-i="quit"></button></section>
+<section id="verBox" hidden><b>🆕 Phiên bản</b><p>Đang dùng: <b id="vNow">…</b><br>Mới nhất: <b id="vNew">…</b></p><p id="vNote" style="white-space:pre-line"></p><button id="vCheck">🔍 Kiểm tra</button><button id="vUp" class="on" hidden>⬆ Cập nhật ngay</button></section></div></div>
+</main><script>
+// Dán link Google Form nhận góp ý vào giữa hai dấu nháy
+const FORM_URL='https://forms.gle/itzW7z7nHnChnku69';
+const L={vi:{pairTtl:'có 30 giây',unchecked:'Thiết bị lỗi đã được bỏ chọn. Chọn lại rồi bấm Kết nối khi muốn thử lại.',selected:'Đã chọn',pairBtn:'🔗 Ghép nối',editBtn:'✏ Sửa',delBtn:'🗑 Xóa',stConnected:'Đã kết nối',stConnecting:'Đang kết nối…',stReconnecting:'Đang kết nối lại…',stPairing:'Chờ nhập mã ghép nối',stError:'Lỗi kết nối',stOffline:'Mất kết nối',stUnknown:'Chưa kết nối',stCast:'Chỉ phát file (Cast)',boxOn:'Box đang bật',boxStandby:'Box đang chờ',askReconn:'đang kết nối. Kết nối lại sẽ ngắt kết nối hiện tại vài giây. Tiếp tục?',needPair:'Chưa ghép nối, hãy bấm Ghép nối',busyConn:'Đang kết nối, vui lòng đợi vài giây',scanning:'Đang quét mạng, mất khoảng 10–20 giây…',scanned:'Đã quét',ipIn:'IP trong',alive:'thiết bị đang hoạt động',recognized:'nhận dạng được',allAdded:'Tất cả thiết bị tìm thấy đã có trong danh sách',others:'Thiết bị khác trong mạng (chưa nhận dạng được)',noneHint:'Không thấy thiết bị nào. Kiểm tra TV/Box đang bật, cùng Wi-Fi/LAN với máy tính, và tắt VPN. Nếu biết IP, nhập vào form bên dưới rồi bấm Nhận dạng.',noDev:'Chưa có thiết bị. Hãy bấm tìm thiết bị hoặc thêm ở khung bên dưới.',noMatch:'Không có thiết bị khớp bộ lọc',conf:'Độ tin cậy',portsOpen:'Cổng mở',noDriver:'Đã nhận dạng nhưng chưa có driver nên chưa kết nối được',addConn:'➕ Thêm & kết nối',prefill:'✏ Chỉnh trước',addAllBtn:'➕ Thêm tất cả thiết bị dùng được',filterPh:'🔎 Lọc theo tên, IP, giao thức…',ident:'🔍 Nhận dạng từ IP',findPh:'Gõ hãng hoặc mẫu, ví dụ: tcl',connBtn:'🔌 Kết nối',lblFind:'Tìm hãng/mẫu',identBusy:'🔍 Đang nhận dạng…',identNone:'❌ Không thấy cổng điều khiển nào đang mở. Kiểm tra thiết bị đang bật, cùng mạng và IP đúng chưa.',identOk:'🔍 Đề xuất',identUnk:'Có cổng mở nhưng chưa nhận ra hãng, hãy chọn thủ công.',castTitle:'📺 Phát lên TV (bản thử)',castGo:'▶ Phát danh sách',qAdd:'➕ Chọn nhiều file (hoặc kéo thả vào đây)',qRepeat:'Lặp lại danh sách',qClear:'Xóa hết',qEmpty:'Danh sách đang trống',castPick:'Chọn một file',up:'Đang gửi file',yt:'🔎 Tìm trên YouTube',addHome:'Trên điện thoại: mở menu trình duyệt, chọn “Thêm vào màn hình chính”.',newCode:'🔑 Đổi mã truy cập',askCode:'Điện thoại đã kết nối sẽ phải quét lại mã QR. Tiếp tục?',type:'⌨ Gửi chữ lên TV',sleep:'😴 Tắt TV sau:',qrTitle:'📱 Quét để dùng trên điện thoại (cùng Wi-Fi)',remote:'Điều khiển',dev:'Thiết bị',time:'Hẹn giờ',help:'1. Bật Box, cùng mạng Wi-Fi với máy tính.\n2. Lần đầu: ghép nối bằng mã 6 ký tự trên TV.\n3. Bấm nút, dùng nút trên remote hoặc micro để điều khiển.\n4. Hẹn giờ chỉ chạy khi máy tính bật và không ngủ.\n\nPhát triển bởi hachihi.vn.',guide:'Hướng dẫn',connect:'Kết nối',pin:'📌 Ghim ứng dụng đang mở',unpin:'🗑 Xóa nút ghim',scan:'🔎 Tự tìm TV / Box',add:'Kiểm tra & thêm',ctl:'Điều khiển',canCast:'Phát file',noNew:'Không thấy thiết bị mới',notSup:'Không điều khiển hay phát được. Kiểm tra IP, nguồn và mạng.',logs:'Tải nhật ký',addjob:'Đặt lịch',feedback:'✉ Gửi góp ý',auto:'Tự chạy khi mở máy',phone:'Điện thoại mở:',quit:'Thoát ứng dụng',light:'Sáng',theme_auto:'Tự động',dawn:'Bình minh',day:'Ban ngày',dusk:'Hoàng hôn',night:'Ban đêm',on:'Bật tất cả',off:'Tắt tất cả',home:'Trang chủ',mute:'Tắt/mở tiếng',open:'Mở',pair:'Ghép nối',del:'Xóa',code:'Nhập mã 6 ký tự trên TV',ready:'Sẵn sàng',wait:'Đang tìm và kết nối…',none:'Chưa có Box, vào tab Thiết bị',pick:'Chọn ít nhất một Box',ask:'Đổi trạng thái nguồn?',pname:'Tên nút',noapp:'Chưa đọc được ứng dụng đang mở',noform:'Chưa cấu hình link góp ý',unknown:'Chưa hiểu lệnh',nosr:'Hãy dùng Chrome hoặc Edge',need:'Chọn giờ và ngày',d:'T2,T3,T4,T5,T6,T7,CN'},
+en:{pairTtl:'30 seconds',unchecked:'Failed devices were unchecked. Check them again and tap Connect to retry.',selected:'Selected',pairBtn:'🔗 Pair',editBtn:'✏ Edit',delBtn:'🗑 Delete',stConnected:'Connected',stConnecting:'Connecting…',stReconnecting:'Reconnecting…',stPairing:'Waiting for pairing code',stError:'Connection error',stOffline:'Disconnected',stUnknown:'Not connected',stCast:'Play files only (Cast)',boxOn:'Box is on',boxStandby:'Box on standby',askReconn:'is connected. Reconnecting will drop the current connection for a few seconds. Continue?',needPair:'Not paired yet, tap Pair',busyConn:'Connecting, please wait a few seconds',scanning:'Scanning the network, about 10–20 seconds…',scanned:'Scanned',ipIn:'IPs in',alive:'active devices',recognized:'recognised',allAdded:'All devices found are already in the list',others:'Other devices on the network (not recognised)',noneHint:'No device found. Make sure the TV/box is on, on the same Wi-Fi/LAN as this computer, and turn VPNs off. If you know the IP, enter it in the form below and tap Identify.',noDev:'No devices yet. Scan, or add one in the form below.',noMatch:'No device matches the filter',conf:'Confidence',portsOpen:'Open ports',noDriver:'Recognised but no driver yet, so it cannot connect',addConn:'➕ Add & connect',prefill:'✏ Edit first',addAllBtn:'➕ Add all usable devices',filterPh:'🔎 Filter by name, IP, protocol…',ident:'🔍 Identify from IP',findPh:'Type a brand or model, e.g. tcl',connBtn:'🔌 Connect',lblFind:'Find brand/model',identBusy:'🔍 Identifying…',identNone:'❌ No control port is open. Check the device is on, on the same network and the IP is right.',identOk:'🔍 Suggested',identUnk:'Ports are open but the brand is unknown, choose manually.',castTitle:'📺 Play on TV (beta)',castGo:'▶ Play list',qAdd:'➕ Choose files (or drop them here)',qRepeat:'Repeat list',qClear:'Clear all',qEmpty:'The queue is empty',castPick:'Choose a file',up:'Uploading',yt:'🔎 Search YouTube',addHome:'On your phone: open the browser menu and choose “Add to Home screen”.',newCode:'🔑 Reset access code',askCode:'Connected phones will need to scan the QR again. Continue?',type:'⌨ Type on TV',sleep:'😴 Turn off in:',qrTitle:'📱 Scan to use on your phone (same Wi-Fi)',remote:'Remote',dev:'Devices',time:'Schedule',help:'1. Turn on the box, same Wi-Fi as this PC.\n2. First time: pair with the 6-character code on TV.\n3. Use the remote buttons or microphone.\n4. Schedules run only while the PC is on and awake.\n\nDeveloped by hachihi.vn.',guide:'Guide',connect:'Connect',pin:'📌 Pin current app',unpin:'🗑 Remove pinned',scan:'🔎 Find TVs / Boxes',add:'Check & add',ctl:'Remote',canCast:'Play files',noNew:'No new device found',notSup:'Cannot control or play. Check IP, power and network.',logs:'Load log',addjob:'Add schedule',feedback:'✉ Send feedback',auto:'Start at login',phone:'On your phone open:',quit:'Quit app',light:'Light',theme_auto:'Auto',dawn:'Dawn',day:'Day',dusk:'Dusk',night:'Night',on:'All on',off:'All off',home:'Home',mute:'Mute',open:'Open',pair:'Pair',del:'Delete',code:'Enter the 6-character code on TV',ready:'Ready',wait:'Finding and connecting…',none:'No box yet, open Devices',pick:'Select at least one box',ask:'Toggle power?',pname:'Button name',noapp:'Current app unknown',noform:'Feedback link not set',unknown:'Command not understood',nosr:'Please use Chrome or Edge',need:'Pick time and days',d:'Mon,Tue,Wed,Thu,Fri,Sat,Sun'}};
+// Dịch thông báo tiếng Việt từ máy chủ sang tiếng Anh
+const EN={'Đang kết nối, vui lòng đợi vài giây':'Connecting, please wait a few seconds','Đã kết nối sẵn':'Already connected','Địa chỉ IP không hợp lệ (cần IP mạng nội bộ)':'Invalid IP (a local network IP is required)','Đã gửi (chưa xác nhận trên màn hình)':'Sent (not confirmed on screen)','Đã gửi':'Sent','Đã ghép nối và kết nối':'Paired and connected','Đã kết nối Remote v2':'Connected','Lỗi kết nối':'Connection error','Mất kết nối':'Disconnected','Chưa kiểm tra':'Not checked','IP đã tồn tại':'IP already exists','Sai mã truy cập':'Wrong access key'};
+const $=id=>document.getElementById(id),selected=new Set();
+const get=(k,v)=>{try{return localStorage.getItem(k)??v}catch(e){return v}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const HELP={"vi": "<h2>🚀 Bắt đầu</h2><ul><li>Bật Box, dùng <b>cùng mạng Wi-Fi</b> với máy tính.</li><li>Vào tab <b>Thiết bị</b>, bấm <b>Tự tìm TV / Box</b>.</li><li>Lần đầu: bấm <b>Ghép nối</b> và nhập mã 6 ký tự trên TV.</li></ul><h2>🎤 Nói bằng giọng nói</h2><ul><li><b>Đè giữ</b> nút micro.</li><li><b>Nói</b> điều bạn cần (tối đa 8 giây).</li><li><b>Thả tay</b> là gửi đi, xem trả lời trên TV.</li><li>Lần đầu trình duyệt hỏi quyền micro: chọn <b>Cho phép</b>.</li><li>Điện thoại: chọn <b>OK</b> để mở link bảo mật, rồi <b>Nâng cao → Tiếp tục truy cập</b>.</li><li>Không phải Box nào cũng nhận giọng nói qua Wi-Fi.</li></ul><h2>📺 Điều khiển</h2><ul><li><b>Giữ</b> nút mũi tên, âm lượng, kênh để lặp.</li><li><b>👆</b>: vuốt để di chuyển, chạm để OK.</li><li><b>🎨 Kiểu remote</b>: đổi mẫu.</li><li><b>⛶ Vừa màn hình</b>: chỉ hiện remote. Bấm ✕ để thoát.</li><li><b>📌 Ghim</b>: tạo nút cho ứng dụng đang mở.</li></ul><h2>⏰ Hẹn giờ tự động</h2><ul><li><b>Bật / Tắt Box</b> đúng giờ.</li><li><b>Mở ứng dụng</b> hoặc <b>mở link</b> đã đặt trước, hay tự <b>nhấn nút</b>.</li><li>Chạy một <b>ngày cụ thể</b> hoặc <b>lặp theo thứ</b>.</li><li>Ghép nhiều bước bằng <b>＋ Thêm thao tác</b>, ví dụ: Bật Box → Mở ứng dụng → Nhấn OK.</li><li>Cách đặt: tab <b>Hẹn giờ</b> → chọn ngày giờ → chọn thao tác → <b>💾 Lưu lịch</b>.</li><li>Máy tính phải bật, không ngủ và app đang chạy.</li></ul>", "en": "<h2>🚀 Get started</h2><ul><li>Turn on the box, <b>same Wi-Fi</b> as the computer.</li><li>Open <b>Devices</b> and tap <b>Find TVs / Boxes</b>.</li><li>First time: tap <b>Pair</b> and enter the 6-character code on TV.</li></ul><h2>🎤 Voice</h2><ul><li><b>Press and hold</b> the mic button.</li><li><b>Speak</b> (up to 8 seconds).</li><li><b>Release</b> to send, then check the TV.</li><li>Allow microphone access when asked.</li><li>Phone: accept the secure link, then <b>Advanced → Proceed</b>.</li><li>Some boxes do not accept voice over Wi-Fi.</li></ul><h2>📺 Controls</h2><ul><li><b>Hold</b> arrows, volume or channel to repeat.</li><li><b>👆</b>: swipe to move, tap for OK.</li><li><b>🎨</b>: change remote style.</li><li><b>⛶</b>: remote only. ✕ to exit.</li><li><b>📌 Pin</b>: add a button for the current app.</li></ul><h2>⏰ Scheduling</h2><ul><li><b>Turn the box on / off</b> on time.</li><li><b>Open an app</b> or a <b>preset link</b>, or <b>press a button</b> automatically.</li><li>Run on a <b>specific date</b> or <b>repeat weekly</b>.</li><li>Chain steps with <b>＋</b>, for example: Turn on → Open app → Press OK.</li><li>Set it in the <b>Schedule</b> tab: pick date and time, pick actions, then <b>💾</b> save.</li><li>The computer must be on, awake, with the app running.</li></ul>"};
+let lang=get('lang','vi'),busy=false,apps=[],tab='remote';
+const t=k=>L[lang][k]??k,tr=s=>lang==='en'?Object.entries(EN).reduce((a,[v,e])=>a.replace(v,e),s):s;
+let toast;const say=s=>{clearTimeout(toast);$('result').textContent=tr(s);toast=setTimeout(()=>$('result').textContent='',6000)};
+const local=['127.0.0.1','localhost'].includes(location.hostname);
+const popup=new URLSearchParams(location.search).has('only');
+const token=location.hash.slice(1)||get('key','');$('token').value=token;if(local)history.replaceState(null,'',location.pathname);
+async function api(path,method='GET',body){const r=await fetch('/api/'+path,{method,headers:{'X-Access-Key':$('token').value,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail));return j}
+const run=async f=>{try{await f()}catch(e){say(e.message)}};
+function btn(text,f){const b=document.createElement('button');b.textContent=text;b.onclick=()=>run(f);return b}
+function row(text,...bs){const p=document.createElement('p');p.textContent=text+' ';p.append(...bs);return p}
+// Theme theo giờ thiết bị
+function theme(){const m=get('theme','day'),d=new Date(),h=d.getHours()*60+d.getMinutes();document.body.dataset.theme=m!=='auto'?m:h<330||h>=1110?'night':h<480?'dawn':h<1050?'day':'dusk'}
+$('theme').onchange=e=>{put('theme',e.target.value);theme()};
+$('light').onclick=()=>{put('theme',document.body.dataset.theme==='night'?'day':'night');$('theme').value=get('theme');theme()};
+setInterval(theme,30000);
+setInterval(()=>{if(!document.hidden&&tab==='dev'&&(local||$('token').value))devices().catch(()=>{})},2000);
+function show(n){tab=n;if(n==='dev'&&!window.daQuet){window.daQuet=1;if(!window.v23HasDevices)setTimeout(()=>$('scan').click(),400)}requestAnimationFrame(()=>window.vuaManHinh?.());for(const d of document.querySelectorAll('[data-tab]'))d.hidden=d.dataset.tab!==n;$('nav').replaceChildren(...['remote','dev','time','help'].map(k=>{const b=btn(t(k==='help'?'guide':k),()=>show(k));if(k===n)b.className='on';return b}))}
+function translate(){document.documentElement.lang=$('lang').value=lang;for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
+$('theme').replaceChildren(...['auto','dawn','day','dusk','night'].map(k=>new Option(t(k==='auto'?'theme_auto':k),k)));$('theme').value=get('theme','day');
+$('days').innerHTML=t('d').split(',').map((d,i)=>`<label><input type="checkbox" value="${i}" checked>${d}</label> `).join('');$('guide').innerHTML=HELP[lang]+(lang==='vi'?'<h2>Điều khoản sử dụng</h2><p>Chỉ điều khiển thiết bị mà bạn có quyền sử dụng. Tính năng tùy thuộc model, firmware và trạng thái mạng. Máy chủ phải hoạt động để thực hiện lịch đã đặt.</p>':'<h2>Terms of use</h2><p>Control only devices you are authorized to use. Features depend on the model, firmware and network state. Scheduled actions require a running host.</p>');show(tab)}
+$('lang').onchange=e=>{lang=e.target.value;put('lang',lang);translate();run(load)};
+// Thiết bị
+async function pair(d){await api(`devices/${d.id}/pair`,'POST');const code=prompt(d.name+': '+t('code')+' ('+t('pairTtl')+')');if(code){try{say((await api(`devices/${d.id}/finish`,'POST',{code:code.trim()})).message)}catch(e){say(tr(e.message))}}else await api(`devices/${d.id}/pair/cancel`,'POST').catch(()=>{});await devices()}
+async function devices(){const ds=await api('devices');$('list').replaceChildren(...ds.map(d=>{const c=document.createElement('input');c.type='checkbox';c.checked=selected.has(d.id);c.onchange=()=>{c.checked?selected.add(d.id):selected.delete(d.id);put('sel',JSON.stringify([...selected]));run(devices)};const p=row(`${d.name} • ${d.ip} • ${tr(d.status)}`,...(d.mode==='cast'||d.mode==='tcl'?[]:[btn(t('pair'),()=>pair(d))]),btn(t('del'),async()=>{if(confirm(t('del')+' '+d.name+'?')){await api('devices/'+d.id,'DELETE');selected.delete(d.id);await devices()}}));p.prepend(c);return p}));
+$('info').replaceChildren(...ds.filter(d=>selected.has(d.id)).map(d=>row(`${d.status.startsWith('Đã')?'🟢':'🔴'} ${d.name}${d.current_app?' • '+d.current_app:''}${d.volume&&d.volume.max?` • 🔊 ${d.volume.level}/${d.volume.max}`:''}`)));return ds}
+// Hiện rõ thiết bị làm được gì
+const khaNang=d=>`${d.remote?'✅':'❌'} ${t('ctl')} • ${d.cast?'✅':'❌'} ${t('canCast')}`;
+const chonTheoIp=async ips=>{(await api('devices')).filter(x=>ips.includes(x.ip)).forEach(x=>selected.add(x.id));put('sel',JSON.stringify([...selected]))};
+const them=async(d,name)=>{await api('devices','POST',{name:(name||d.name).slice(0,80),ip:d.ip,mode:d.mode});await chonTheoIp([d.ip]);await start({ghep:true})};
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x};
+// Thêm thiết bị theo đề xuất của danh mục rồi tự kết nối (Remote v2 sẽ tự mở bước nhập mã PIN)
+const themTuDong=async d=>{await api('devices','POST',{name:d.name,ip:d.ip,mode:d.mode,port:d.goi_y.cong});await chonTheoIp([d.ip]);await start({ghep:true})};
+function theTV(d){
+  const g=d.goi_y,box=el('div',null,'fd'),main=el('div',null,'main');
+  const model=d.model||d.upnp?.modelName||'', brand=d.brand||(d.brand_hint?d.brand_hint+' (?)':'');
+  main.append(el('b',d.name),el('small',[d.ip,brand,model].filter(Boolean).join(' • ')));
+  if(d.confidence_level){
+    const level={high:scanText('Cao','High'),medium:scanText('Vừa','Medium'),low:scanText('Thấp','Low')}[d.confidence_level];
+    const kind=d.device_kind==='non_tv'?scanText('Loại UPnP không phải TV','Non-TV UPnP device'):d.device_kind==='media'?scanText('Thiết bị media, chưa xác nhận là TV','Media device, not verified as TV'):d.device_kind==='tv_candidate'?scanText('Ứng viên TV/Box','TV/box candidate'):scanText('Chưa xác định loại thiết bị','Unidentified device type');
+    main.append(el('small',`${kind} • ${scanText('Tin cậy nhận diện','Discovery confidence')}: ${level} (${d.confidence_score}/10)`));
+  }
+  if(g){const b=el('span',`${g.hang} – ${g.mau}`,'tt tt'+g.trang_thai);main.append(b,el('small',`${t('portsOpen')}: ${d.ports.join(', ')||'—'}`),el('small',g.ly_do.join('; ')))}
+  else main.append(el('small',`${t('portsOpen')}: ${d.ports.join(', ')||'—'}`));
+  if(d.sources?.length){const det=el('details'),sum=el('summary',scanText('Chi tiết dò','Discovery details'));det.append(sum,el('small',d.sources.join(' · ')+ (d.mac?' · MAC '+d.mac+(d.mac_source==='device_api'?' (API)':' (ARP)'):'')),el('small',[d.net,d.hostname,d.os_platform!=='unknown'?d.os_platform:''].filter(Boolean).join(' · ')));main.append(det);}
+  box.append(main);
+  if(d.mode)box.append(btn(t('addConn'),async()=>{await themTuDong(d);box.remove()}));else main.append(el('small','⚠ '+(g?t('noDriver'):scanText('Chỉ phát hiện tín hiệu — chưa xác nhận điều khiển','Discovery only — control not verified'))));
+  box.append(btn(t('prefill'),async()=>window.nhanDangIP(d.ip)));
+  return box;
+}
+let scanBusy=false;
+const scanText=(vi,en)=>lang==='en'?en:vi;
+// Báo cáo chỉ xuất khi người dùng bấm, không quét lại, không gửi lên mạng.
+function scanReportData(r){
+  return {generated_at:new Date().toISOString(),networks:r.networks||[],scanned:r.scanned,seconds:r.seconds,alive:r.alive,warnings:r.warnings||[],scan_summary:r.scan_summary||[],devices:r.devices||[],others:r.report_others||r.others||[]};
+}
+function scanReportCSV(report){
+  const fields=['ip','name','brand','model','device_kind','confidence_level','confidence_score','os_platform','mac','mac_source','reported_macs','ports','verified_protocols','sources','hostname','net','scope','mode','added','last_seen'];
+  const cell=v=>{let x=Array.isArray(v)?v.join(' | '):String(v??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+  return '\uFEFF'+[fields.join(','),...[...report.devices,...report.others].map(d=>fields.map(k=>cell(d[k])).join(','))].join('\r\n');
+}
+function downloadScanReport(r,kind){
+  const data=scanReportData(r),name='HACHIHI_TV_scan_'+data.generated_at.replace(/[:.]/g,'-');
+  const text=kind==='csv'?scanReportCSV(data):JSON.stringify(data,null,2),mime=kind==='csv'?'text/csv;charset=utf-8':'application/json;charset=utf-8';
+  const url=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=url;a.download=name+'.'+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function scanControls(busy){for(const id of ['scan','scanWide','daiS','daiR'])$(id).disabled=busy;for(const b of $('scanPresets').querySelectorAll('button'))b.disabled=busy;}
+async function scanNow(extra=false){
+  if(scanBusy)return;
+  scanBusy=true;scanControls(true);$('scanMsg').textContent=extra?scanText('Đang quét nhiều dải IP, có thể mất một vài phút…','Scanning multiple ranges, this may take a few minutes…'):t('scanning');
+  $('scanSummary').hidden=true;
+  try{
+    if(extra)await saveRanges(true);
+    const r=await api(extra?'discover?extra=true':'discover'),ds=r.devices.filter(d=>!d.added);
+    const sr=$('scanSummary');sr.replaceChildren();
+    for(const n of r.scan_summary||[]){
+      const state=n.scanned===0?scanText('Đã nằm trong dải quét trước','Already covered'):n.detected?scanText(n.detected+' thiết bị có tín hiệu TV/Box/Media',n.detected+' devices with TV/box/media signals'):scanText('Chưa phát hiện tín hiệu TV/Box/Media','No TV/box/media signals detected');
+      const line=el('div',null,'scanLine');line.append(el('b',n.network),el('small',(n.scope==='local'?scanText('LAN hiện tại','Local LAN'):scanText('Dải bổ sung','Extra range'))+' · '+n.scanned+' IP · '+state));sr.append(line);
+    }
+    if(extra)sr.append(el('small',scanText('Không có kết quả không có nghĩa là mạng không có thiết bị: kiểm tra định tuyến, firewall, chế độ chờ và cổng điều khiển.','No result does not mean the subnet is empty: check routing, firewall, standby and control ports.'),'scanHint'));
+    const report=scanReportData(r),counts=el('small',scanText('Tin cậy cao: ','High confidence: ')+report.devices.filter(d=>d.confidence_level==='high').length+' · '+scanText('Vừa: ','Medium: ')+report.devices.filter(d=>d.confidence_level==='medium').length+' · '+scanText('Thấp: ','Low: ')+report.devices.filter(d=>d.confidence_level==='low').length+' · '+scanText('Thiết bị khác: ','Other devices: ')+report.others.length);
+    const exports=el('div',null,'scanActions');exports.append(btn('⬇ CSV',()=>downloadScanReport(r,'csv')),btn('⬇ JSON',()=>downloadScanReport(r,'json')));sr.append(counts,exports);
+    sr.hidden=!sr.childElementCount;
+    $('scanMsg').textContent=`${t('scanned')} ${r.scanned} ${t('ipIn')} ${r.networks.join(', ')||'—'} • ${r.seconds}s • ${r.alive} ${t('alive')} • ${r.devices.length} ${t('recognized')}`+(r.warnings.length?' • '+r.warnings.join('; '):'');
+    $('found').replaceChildren(...(ds.length?ds.map(theTV):[el('p',t(r.devices.length?'allAdded':'noneHint'))]));
+    const dung=ds.filter(d=>d.mode);$('addAll').hidden=dung.length<2;$('addAll').textContent=`${t('addAllBtn')} (${dung.length})`;
+    $('addAll').onclick=()=>run(async()=>{for(const d of dung)await api('devices','POST',{name:d.name,ip:d.ip,mode:d.mode,port:d.goi_y.cong});$('found').replaceChildren();$('addAll').hidden=true;await chonTheoIp(dung.map(d=>d.ip));await start({ghep:true})});
+    $('othersBox').hidden=!r.others.length;
+    $('others').replaceChildren(...r.others.slice(0,60).map(o=>row([o.ip,o.name,o.mac].filter(Boolean).join(' • '),btn(t('ident'),async()=>window.nhanDangIP(o.ip)))));
+    if(r.others.length>60)$('others').append(el('small',scanText('Hiện 60 thiết bị đầu. Xuất CSV/JSON để xem đủ kết quả.','Showing first 60 devices. Export CSV/JSON for all results.')));
+  }catch(e){$('scanMsg').textContent=tr(e.message)}finally{scanBusy=false;scanControls(false)}
+}
+$('scan').onclick=()=>run(()=>scanNow(false));
+$('scanWide').onclick=()=>run(()=>scanNow(true));
+
+$('tGo').onclick=()=>run(async()=>{const ip=$('tIp').value.trim(),port=+$('tPort').value||4123,m=$('tMsg');m.textContent='Đang kiểm tra...';
+if(!(await api('tcl/probe','POST',{ip,port})).open){m.textContent='❌ Cổng '+port+' không mở. Kiểm tra IP, TV đã bật và cùng mạng chưa.';return}
+await api('tcl/test','POST',{ip,port});
+if(!confirm('TV vừa nhận lệnh GIẢM ÂM LƯỢNG một nấc.\nTV có phản ứng đúng không?')){m.textContent='⚠ TV không phản hồi đúng nên chưa lưu. Thử lại hoặc kiểm tra mẫu TV.';return}
+await api('devices','POST',{name:$('tName').value.trim()||'TV TCL',ip,mode:'tcl',port});m.textContent='✓ Đã lưu TV TCL. Chỉ phím giảm âm lượng đã được kiểm chứng, các phím khác hãy thử trong tab Điều khiển.';await load?.()});
+$('add').onclick=()=>run(async()=>{$('checkMsg').textContent=t('wait');const ip=$('ip').value.trim();try{const d=(await api('check?ip='+encodeURIComponent(ip))).device;if(!d){$('checkMsg').textContent=t('notSup');return}await them(d,$('name').value);$('checkMsg').textContent=khaNang(d)}catch(e){$('checkMsg').textContent=tr(e.message)}});
+$('logs').onclick=()=>run(async()=>$('log').textContent=(await api('logs')).map(x=>`${x.time} UTC | ${x.device} | ${x.action} | ${tr(x.result)}`).join('\n'));
+// Điều khiển
+async function send(key){if(busy)return;if(!selected.size)throw Error(t('pick'));if(key==='POWER'&&selected.size!==1)throw Error('Phím nguồn chỉ dùng với 1 TV. Với nhóm Android TV, dùng nút Bật/Tắt riêng.');if(key==='POWER'&&!confirm(t('ask')))return;busy=true;try{const r=await api('command','POST',{ids:[...selected],key});say(r.map(x=>`${x.ok?'✓':'✗'} ${x.name}: ${x.result}`).join('\n'))}finally{busy=false}}
+// Phím remote: bấm một lần, giữ để lặp (mũi tên, âm lượng, kênh)
+let hold,rep,held=false;
+const press=k=>{navigator.vibrate?.(25);document.querySelectorAll('.remote').forEach(p=>p.classList.add('sending'));setTimeout(()=>document.querySelectorAll('.remote').forEach(p=>p.classList.remove('sending')),200);run(()=>send(k))};
+const stop=()=>{clearTimeout(hold);clearInterval(rep)};
+for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;b.onclick=e=>{if(held&&e.detail){held=false;return}held=false;press(k)};
+if(/^(DPAD_(UP|DOWN|LEFT|RIGHT)|VOLUME_(UP|DOWN)|CHANNEL_)/.test(k)){b.onpointerdown=()=>{stop();held=false;hold=setTimeout(()=>{held=true;press(k);rep=setInterval(()=>press(k),250)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault()}}
+addEventListener('blur',stop);
+// Bàn vuốt: vuốt để di chuyển, chạm để OK
+const touch=()=>{const on=get('touch','0')==='1';$('swipe').hidden=!on;document.querySelector('.ring').hidden=on;$('touch').setAttribute('aria-pressed',on)};
+$('touch').onclick=()=>{put('touch',get('touch','0')==='1'?'0':'1');touch()};touch();
+let from;$('swipe').onpointerdown=e=>{from=[e.clientX,e.clientY];$('swipe').setPointerCapture(e.pointerId)};
+$('swipe').onpointercancel=()=>from=null;
+$('swipe').onpointerup=e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];from=null;press(Math.hypot(x,y)<20?'DPAD_CENTER':Math.abs(x)>Math.abs(y)?(x>0?'DPAD_RIGHT':'DPAD_LEFT'):(y>0?'DPAD_DOWN':'DPAD_UP'))};
+// Chỉ hiện remote: chế độ CSS hoạt động kể cả khi trình duyệt từ chối fullscreen.
+const mobileRemote=()=>matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+const standaloneRemote=()=>matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||navigator.standalone===true;
+const nativeFullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+let only=!!((local||token)&&(popup||(!mobileRemote()&&get('only','0')==='1')));
+let remoteNativeActive=false, remoteNativePending=false;
+let fitFrame=0;
+const fit=()=>{
+ const p=document.querySelector('.remote:not([hidden])');
+ document.querySelectorAll('.remote').forEach(x=>x.style.zoom=1);
+ if(!p||!p.offsetWidth||!p.offsetHeight)return;
+ const vv=window.visualViewport,h=vv?.height||innerHeight,w=vv?.width||innerWidth;
+ if(only){
+   const main=document.querySelector('main');
+   document.body.style.setProperty('--remote-visible-height',h+'px');
+   const css=getComputedStyle(main),px=k=>parseFloat(css[k])||0;
+   const availW=Math.max(1,Math.min(w,innerWidth)-px('paddingLeft')-px('paddingRight'));
+   const availH=Math.max(1,h-px('paddingTop')-px('paddingBottom'));
+   // Đo ở zoom 1 để tránh tích lũy tỷ lệ khi xoay màn hình hoặc mở bàn phím số.
+   const rect=p.getBoundingClientRect();
+   if(rect.width&&rect.height)p.style.zoom=Math.min(1.35,availW/rect.width,availH/rect.height);
+ }else if(innerWidth>=760){
+   const top=document.getElementById('top')?.offsetHeight||62;
+   p.style.zoom=Math.max(.82,Math.min(1,(h-top-48)/p.offsetHeight));
+ }
+};
+function queueFit(){
+ if(fitFrame)cancelAnimationFrame(fitFrame);
+ fitFrame=requestAnimationFrame(()=>{fitFrame=0;fit()});
+}
+const focusText=(vi,en)=>lang==='en'?en:vi;
+function labelFocus(){
+ const text=only?focusText('⤢ Thoát toàn màn hình','⤢ Exit full screen'):focusText('⛶ Thu gọn · Toàn màn hình','⛶ Remote only · Full screen');
+ for(const b of document.querySelectorAll('.remote-focus-toggle')){
+   b.textContent=text;b.setAttribute('aria-pressed',String(only));b.title=text;
+ }
+}
+const setOnly=v=>{
+ only=!!v;
+ if(!popup&&!mobileRemote())put('only',only?'1':'0');
+ document.body.classList.toggle('only',only);
+ document.documentElement.classList.toggle('remote-only',only);
+ if(!only)document.body.style.removeProperty('--remote-visible-height');
+ if(only&&tab!=='remote')show('remote');
+ labelFocus();fit();queueFit();
+ if(only)scrollTo(0,0);
+};
+function fullscreenHint(){
+ if(!only||nativeFullscreen()||standaloneRemote())return;
+ say(focusText('Đã thu gọn remote. Trình duyệt này không cho ẩn thanh địa chỉ; hãy mở từ biểu tượng Màn hình chính nếu được hỗ trợ.','Remote-only mode is on. This browser cannot hide the address bar; open from the Home Screen if supported.'));
+}
+function enterRemoteOnly(){
+ if(!$('login').hidden){say(focusText('Hãy kết nối với máy chủ trước.','Connect to the host first.'));return}
+ setOnly(true);
+ if(nativeFullscreen()){remoteNativeActive=true;return}
+ if(standaloneRemote())return;
+ const root=document.documentElement;
+ // Gọi ngay trong thao tác nhấn nút để giữ user activation; không await API mạng.
+ try{
+   let result;
+   remoteNativePending=true;
+   if(typeof root.requestFullscreen==='function'&&document.fullscreenEnabled!==false)result=root.requestFullscreen({navigationUI:'hide'});
+   else if(typeof root.webkitRequestFullscreen==='function')result=root.webkitRequestFullscreen();
+   else{remoteNativePending=false;fullscreenHint();return}
+   Promise.resolve(result).then(()=>{if(nativeFullscreen()){remoteNativePending=false;if(only)remoteNativeActive=true;else exitRemoteOnly()}queueFit()}).catch(()=>{remoteNativePending=false;fullscreenHint()});
+ }catch(_){remoteNativePending=false;fullscreenHint()}
+}
+function exitRemoteOnly(){
+ const full=nativeFullscreen();
+ setOnly(false);
+ remoteNativeActive=false;
+ if(full){
+   try{
+     const exit=document.exitFullscreen||document.webkitExitFullscreen;
+     if(exit)Promise.resolve(exit.call(document)).catch(()=>{});
+   }catch(_){}
+ }
+}
+function onNativeFullscreenChange(){
+ if(nativeFullscreen()){
+   const pending=remoteNativePending;remoteNativePending=false;
+   if(only)remoteNativeActive=true;else if(pending){exitRemoteOnly();return}
+ }else if(remoteNativeActive){
+   remoteNativeActive=false;
+   if(only)setOnly(false);
+ }
+ queueFit();
+}
+document.addEventListener('fullscreenchange',onNativeFullscreenChange);
+document.addEventListener('webkitfullscreenchange',onNativeFullscreenChange);
+document.addEventListener('fullscreenerror',fullscreenHint);
+window.visualViewport?.addEventListener('resize',queueFit);
+addEventListener('orientationchange',()=>{queueFit();setTimeout(queueFit,250)});
+$('only').onclick=enterRemoteOnly;
+$('back').onclick=exitRemoteOnly;
+for(const b of document.querySelectorAll('.remote-focus-toggle'))b.onclick=()=>only?exitRemoteOnly():enterRemoteOnly();
+$('lang').addEventListener('change',labelFocus);
+// Thu gọn tất cả: menu, tab, các khung phụ và phần mở rộng của remote
+const fold=v=>{put('fold',v?'1':'0');document.body.classList.toggle('fold',v);document.body.classList.remove('menu');$('fold').textContent=v?'⊞ Mở rộng':'⊟ Thu gọn';
+for(const i of ['boxA','boxC'])if(v)$(i).open=false;if(v){show('remote')}else $('boxA').open=true;fit()};
+$('fold').onclick=()=>fold(get('fold','0')!=='1');$('gear').onclick=()=>document.body.classList.toggle('menu');
+$('pop').hidden=!matchMedia('(pointer:fine)').matches;$('pop').onclick=()=>open('/?only=1','remote','popup,width=360,height=760');
+addEventListener('resize',fit);new ResizeObserver(fit).observe($('apps'));
+for(const i of ['touch'])$(i).addEventListener('click',fit);
+// Kiểu remote do người dùng chọn
+const SKINS=['black','grey'],TEN_MAU={vi:['Đen','Xám'],en:['Black','Grey']};
+const skin=()=>{let i=SKINS.indexOf(get('skin','black'));if(i<0)i=0;SKINS.forEach((x,j)=>document.querySelectorAll('.remote').forEach(p=>p.classList.toggle(x,i===j)));$('skin').textContent='🎨 '+TEN_MAU[lang][i];fit()};
+$('skin2').onclick=()=>$('skin').click();$('skin').onclick=()=>{put('skin',get('skin','black')==='grey'?'black':'grey');skin()};
+$('lang').addEventListener('change',skin);
+const scope=()=>{if(!selected.size)throw Error(t('pick'));return [...selected]};
+async function act(action,ids=scope()){say((await api('action','POST',{action,ids})).map(x=>`${x.ok?'✓':'✗'} ${x.name}: ${x.result}`).join('\n'))}
+const jobName=a=>({on:t('on'),off:t('off'),'key:HOME':t('home'),'key:VOLUME_MUTE':t('mute')}[a]||t('open')+' '+(apps.find(s=>'app:'+s.app===a)?.name||a.slice(4)));
+async function load(){apps=await api('shortcuts');const base=['on','off','key:HOME','key:VOLUME_MUTE'],all=[...base,...apps.map(s=>'app:'+s.app)];
+$('quick').replaceChildren(...base.map(a=>btn(jobName(a),()=>act(a))));$('apps').replaceChildren(...apps.map(s=>btn(s.name,()=>act('app:'+s.app))));$('job').replaceChildren(...all.map(a=>new Option(jobName(a),a)));
+const names=t('d').split(',');$('jobs').replaceChildren(...(await api('schedules')).map(s=>row(`⏰ ${s.time} • ${[...s.days].map(i=>names[i]).join(' ')} • ${jobName(s.action)}`,btn(t('del'),async()=>{await api('schedules/'+s.id,'DELETE');await load()}))));await devices()}
+$('addjob').onclick=()=>run(async()=>{const days=[...$('days').querySelectorAll(':checked')].map(x=>x.value).join('');if(!$('time').value||!days)throw Error(t('need'));await api('schedules','POST',{time:$('time').value,days,action:$('job').value,ids:scope()});await load()});
+$('pin').onclick=()=>run(async()=>{const d=(await api('devices')).find(x=>selected.has(x.id)&&x.current_app);if(!d)throw Error(t('noapp'));const n=prompt(t('pname'),d.current_app);if(n){await api('shortcuts','POST',{name:n.slice(0,30),app:d.current_app});await load()}});
+$('unpin').onclick=()=>run(async()=>{const n=(prompt(t('pname'))||'').trim().toLowerCase(),s=apps.find(x=>x.name.toLowerCase()===n);if(s){await api('shortcuts/'+s.id,'DELETE');await load()}});
+// Giọng nói: câu cụ thể xét trước
+const VOICE=[[/(tắt|mở) tiếng|\b(un)?mute/,'key:VOLUME_MUTE'],[/tắt (ti ?vi|tv|box|máy|tất cả)|turn off/,'off'],[/(bật|mở) (ti ?vi|tv|box|máy|tất cả)|turn on/,'on'],[/(tăng|to) .*(tiếng|âm)|to lên|volume up|louder/,'key:VOLUME_UP'],[/(giảm|nhỏ) .*(tiếng|âm)|nhỏ lại|volume down|quieter/,'key:VOLUME_DOWN'],[/trang chủ|home/,'key:HOME'],[/quay lại|back/,'key:BACK'],[/dừng|phát|pause|play/,'key:MEDIA_PLAY_PAUSE'],[/đồng ý|chọn|ok|select/,'key:DPAD_CENTER'],[/lên|up/,'key:DPAD_UP'],[/xuống|down/,'key:DPAD_DOWN'],[/trái|left/,'key:DPAD_LEFT'],[/phải|right/,'key:DPAD_RIGHT']];
+$('cmd').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return say(t('nosr'));const ids=[...selected];if(!ids.length)return say(t('pick'));const r=new SR();r.lang=lang==='vi'?'vi-VN':'en-US';r.onresult=e=>{const c=e.results[0][0].transcript.toLowerCase().normalize('NFC'),s=apps.find(x=>c.includes('mở '+x.name.toLowerCase())||c.includes('open '+x.name.toLowerCase())),a=s?'app:'+s.app:VOICE.find(([m])=>m.test(c))?.[1];a?run(()=>act(a,ids)):say(t('unknown')+': '+c)};r.onerror=e=>say(e.error);r.start()};
+// Giữ nút 🎤 để nói với trợ lý trên Box
+let rec=null,holding=false,micStream=null,micTimer;
+// Giữ micro sẵn 30 giây để lần sau thu được ngay
+const micIdle=()=>{clearTimeout(micTimer);micTimer=setTimeout(()=>{micStream?.getTracks().forEach(x=>x.stop());micStream=null},30000)};
+async function talkStart(){holding=true;
+if(!isSecureContext){holding=false;if(confirm('Micro cần link bảo mật. Mở ngay? (chọn "Nâng cao" → "Tiếp tục truy cập")'))location.href=`https://${location.hostname}:8766/#${$('token').value}`;return}
+if(selected.size!==1)throw Error('Chọn đúng một Android TV để sử dụng micro');const target=[...selected][0];
+clearTimeout(micTimer);const first=!micStream;
+micStream??=await navigator.mediaDevices.getUserMedia({audio:true});const stream=micStream;
+if(!holding||rec){micIdle();return say(first?'✓ Đã bật micro. Đè giữ 🎤 và nói':'Đè giữ 🎤 lâu hơn')}
+const ctx=new AudioContext();ctx.resume();const node=ctx.createScriptProcessor(4096,1,1),parts=[];
+node.onaudioprocess=e=>parts.push(e.inputBuffer.getChannelData(0).slice());
+ctx.createMediaStreamSource(stream).connect(node);node.connect(ctx.destination);
+rec={stream,ctx,node,parts,id:target,timer:setTimeout(()=>run(talkEnd),8000)};$('mic').classList.add('on');document.body.classList.add('talking');navigator.vibrate?.(40);say('🎤 Đang nghe… thả tay để gửi')}
+async function talkEnd(){holding=false;const r=rec;if(!r)return;rec=null;clearTimeout(r.timer);$('mic').classList.remove('on');
+document.body.classList.remove('talking');r.node.disconnect();micIdle();const rate=r.ctx.sampleRate;r.ctx.close();
+const all=new Float32Array(r.parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of r.parts){all.set(p,o);o+=p.length}
+const step=rate/8000,pcm=new Int16Array(Math.floor(all.length/step));
+for(let i=0;i<pcm.length;i++){const x=Math.floor(i*step),y=Math.floor((i+1)*step);let v=0;for(let j=x;j<y;j++)v+=all[j];pcm[i]=Math.max(-1,Math.min(1,v/(y-x)))*32767}
+if(pcm.length<1600)return say('Đè giữ 🎤 lâu hơn rồi nói');
+say('Đang gửi tới Box…');const res=await fetch(`/api/devices/${r.id}/voice`,{method:'POST',headers:{'X-Access-Key':$('token').value,'Content-Type':'application/octet-stream'},body:pcm.buffer});
+if(!res.ok)throw Error((await res.json()).detail);say('✓ Đã gửi, xem trả lời trên TV')}
+$('mic').onpointerdown=e=>{$('mic').setPointerCapture(e.pointerId);run(talkStart)};
+$('mic').onpointerup=$('mic').onpointercancel=()=>run(talkEnd);$('mic').oncontextmenu=e=>e.preventDefault();
+setInterval(()=>{if(document.hidden||tab!=='remote'||!(local||$('token').value))return;devices().catch(()=>{});},3000);
+$('feedback').onclick=()=>FORM_URL?window.open(FORM_URL,'_blank','noopener'):say(t('noform'));
+$('auto').onchange=()=>run(()=>api('system','POST',{on:$('auto').checked}));
+$('quit').onclick=()=>run(async()=>{await api('quit','POST');document.body.textContent='✓'});
+// Lúc mở app: server tự thử toàn bộ thiết bị đã lưu một lần, độc lập với lựa chọn điều khiển.
+async function start(opts={}){
+ say(t('wait'));
+ // Chụp lựa chọn trước khi gọi API để vòng polling không ghi đè lựa chọn cũ lúc boot.
+ let old=[];try{const v=JSON.parse(get('sel','[]'));if(Array.isArray(v))old=v}catch(e){}
+ const auto=await api('auto','POST');
+ let ds=await api('devices');
+ ds.forEach(d=>{if(old.includes(d.id)||ds.length===1)selected.add(d.id)});
+ const err=[];
+ if(opts.ghep){
+  // Luồng thêm thiết bị thủ công giữ nguyên: kết nối mục đã chọn và ghép PIN nếu cần.
+  await Promise.all(ds.filter(x=>selected.has(x.id)&&x.mode!=='cast').map(async d=>{
+   try{await api(`devices/${d.id}/connect`,'POST')}
+   catch(e){const auth=e.message.startsWith('InvalidAuth');if(auth&&opts.ghep){try{await pair(d);return}catch(_){}}
+     selected.delete(d.id);err.push(d.name+': '+(auth?t('needPair'):tr(e.message)))}
+  }));
+ }else{
+  // Một task cho cả server; không gọi connect cho từng thiết bị ở mỗi trình duyệt.
+  put('sel',JSON.stringify([...selected]));
+  await api('startup/connect','POST');
+  if(auto?.added&&ds.length===1&&ds[0].mode!=='cast'){
+   // Tương thích trường hợp chưa lưu Box nào, /api/auto vừa tìm và thêm một Box mới.
+   try{await api(`devices/${ds[0].id}/connect`,'POST')}catch(e){}
+  }
+  ds=await api('devices');
+  for(const d of ds){
+   if(d.mode==='cast')continue;
+   if(['error','offline'].includes(d.state)){
+    selected.delete(d.id);
+    const e=d.error||d.status||t('stError');
+    err.push(d.name+': '+(e.startsWith('InvalidAuth')?t('needPair'):tr(e)));
+   }
+  }
+  // Kết nối mọi Box không đồng nghĩa điều khiển cả nhóm. Giữ lựa chọn cũ tốt,
+  // nếu không còn lựa chọn thì chỉ chọn MỘT thiết bị đang kết nối.
+  if(!selected.size){const first=ds.find(d=>d.state==='connected');if(first)selected.add(first.id)}
+ }
+ put('sel',JSON.stringify([...selected]));
+ await load();
+ say(err.length?err.join('\n')+'\n'+t('unchecked'):t(ds.length?'ready':'none'));
+}
+async function hienQR(){if(innerWidth<700)return;const s=await api('system');$('qr').src=s.qr;$('phoneQR').textContent=s.phone;$('boxQR').hidden=false}
+async function boot(){await start();hienQR().catch(()=>{});if(!local){put('key',$('token').value);$('login').hidden=true}else{const s=await api('system');$('sys').hidden=false;$('phone').textContent=s.phone;$('qr2').src=s.qr;$('autoRow').hidden=s.autostart===null;$('auto').checked=!!s.autostart}}
+$('go').onclick=()=>run(boot);
+// Nhật ký kết nối, chỉ trên máy tính chạy app
+async function panel(){if(!local||only||document.hidden||tab!=='remote'||!$('boxC').open)return;
+const [c,ds,h]=await Promise.all([api('console'),api('devices'),api('logs')]),el=$('console'),end=el.scrollHeight-el.scrollTop-el.clientHeight<30;
+const text=['● Máy chủ đang chạy (cổng 8765)',...ds.map(d=>`● Box ${d.name} (${d.ip}): ${tr(d.status)}`),`● Đang kết nối: ${c.clients.join(', ')||'chưa có điện thoại'}`,'','— Lệnh gần đây —',...h.slice(0,15).map(x=>`${x.time} UTC | ${x.device} | ${x.action} | ${tr(x.result)}`),'','— Hệ thống —',...c.lines].join('\n');
+if(el.textContent!==text){el.textContent=text;if(end&&el.scrollTop)el.scrollTop=el.scrollHeight}}
+if(local){$('boxC').hidden=false;api('system').then(s=>{$('link').textContent=s.phone}).catch(()=>{});setInterval(()=>panel().catch(()=>{$('console').textContent='● Mất kết nối với ứng dụng'}),3000)}
+$('copy').onclick=()=>navigator.clipboard.writeText($('link').textContent).then(()=>say('✓'));
+$('stopApp').onclick=()=>$('quit').click();
+function vuaManHinh(){fit()}
+addEventListener('resize',vuaManHinh);
+new ResizeObserver(()=>requestAnimationFrame(vuaManHinh)).observe($('nav'));
+// Gõ chữ lên TV (Enter để gửi)
+const guiChu=()=>run(async()=>{const text=$('text').value;if(!text)return;if(!selected.size)throw Error(t('pick'));const r=await api('text','POST',{ids:[...selected],text});say(r.map(x=>`${x.ok?'✓':'✗'} ${x.name}: ${x.result}`).join('\n'));if(r.every(x=>x.ok))$('text').value=''});
+$('sendText').onclick=guiChu;$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)guiChu()};
+// Hẹn giờ tắt nhanh, hiện thời gian còn lại
+const conLai=async()=>{const ids=[...selected];if(!ids.length){$('left').textContent='';return}const r=await api('sleep?ids='+ids.join(','));if(ids.join(',')!==[...selected].join(','))return;const a=r.timers||[];$('left').textContent=a.length?(ids.length===1?Math.ceil(a[0].seconds/60)+'′':a.length+'/'+ids.length+' thiết bị · tối đa '+Math.ceil(r.seconds/60)+'′'):''};
+for(const b of document.querySelectorAll('[data-sleep]'))b.onclick=()=>run(async()=>{await api('sleep','POST',{minutes:+b.dataset.sleep,ids:scope()});await conLai()});
+setInterval(()=>{if(!document.hidden&&(local||$('token').value))conLai().catch(()=>{})},10000);
+// Mở thẳng trang kết quả YouTube, không cần bàn phím trên TV
+const timYT=()=>run(async()=>{const q=$('yt').value.trim();if(!q)return;if(!selected.size)throw Error(t('pick'));const action='app:https://www.youtube.com/results?search_query='+encodeURIComponent(q);if(action.length>300)throw Error('≤ 60');const out=await api('action','POST',{action,ids:scope()});say(out.map(x=>`${x.ok?'✓':'✗'} ${x.name}: ${x.result}`).join('\n'))});
+$('ytGo').onclick=timYT;$('yt').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)timYT()};
+$('newCode').hidden=!local;$('newCode').onclick=()=>run(async()=>{if(!confirm(t('askCode')))return;await api('newcode','POST');const s=await api('system');$('qr').src=s.qr;for(const i of ['phoneQR','phone','link','lkTxt'])if($(i))$(i).textContent=s.phone;$('qr2').src=s.qr;say('✓')});
+// Phát file lên TV: tải lên máy chủ (một lần cho mỗi file) rồi bảo Box mở
+const taiLen=(f,so)=>new Promise((ok,loi)=>{const x=new XMLHttpRequest();x.open('POST','/api/media?name='+encodeURIComponent(f.name));x.setRequestHeader('X-Access-Key',$('token').value);
+x.upload.onprogress=e=>$('castMsg').textContent=t('up')+' '+so+': '+f.name+' '+Math.round(e.loaded*100/e.total)+'%';
+x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j.file):loi(Error(tr(j.detail||'HTTP '+x.status)))};x.onerror=()=>loi(Error('Network'));x.send(f)});
+const loiCast=e=>$('castMsg').textContent=tr(e.message);
+async function tv(action){if(!selected.size)throw Error(t('pick'));const r=await api('cast','POST',{ids:[...selected],file:'',action});$('castMsg').textContent=r.map(x=>`${x.ok?'✓':'✗'} ${x.name}: ${tr(x.result)}`).join(' | ')}
+for(const b of document.querySelectorAll('[data-cast]'))b.onclick=()=>tv(b.dataset.cast).catch(loiCast);
+// Hàng đợi phát (lưu trên máy tính, mọi điện thoại cùng thấy)
+let qCu='';
+function veHang(q){const key=JSON.stringify([q,lang]);if(key===qCu)return;qCu=key;$('repeat').checked=q.repeat;const qi=q.ids||[];$('queueScope').textContent=q.now?'Đang phát hàng đợi chung • '+qi.length+' thiết bị. Chọn đúng nhóm để dừng.':'Hàng đợi dùng chung trên máy chủ.';
+const rows=q.items.map(x=>{const li=document.createElement('li'),n=document.createElement('span');li.className=x.id===q.now?'now':'';n.textContent=(x.id===q.now?'▶ ':'')+x.name+(x.error?' ⚠ '+tr(x.error):'');li.append(n);
+for(const [a,icon] of [['play','▶'],['up','▲'],['down','▼'],['remove','✕']]){const b=document.createElement('button');b.textContent=icon;b.onclick=()=>qAct(a,x.id);li.append(b)}return li});
+if(!rows.length){const li=document.createElement('li');li.textContent=t('qEmpty');rows.push(li)}$('queue').replaceChildren(...rows)}
+const qGui=async(action,id='')=>{if((action==='play'||action==='next'||action==='prev')&&!selected.size)throw Error(t('pick'));veHang(await api('queue/act','POST',{action,id,sec:Math.min(600,Math.max(3,+$('sec').value||10)),ids:[...selected],repeat:$('repeat').checked}))};
+const qAct=(a,id)=>qGui(a,id).catch(loiCast);
+for(const b of document.querySelectorAll('[data-q]'))b.onclick=()=>qAct(b.dataset.q);
+$('repeat').onchange=()=>qAct('repeat');$('castGo').onclick=()=>qAct('play');
+let choTai=Promise.resolve();
+const themFile=files=>{const all=[...files],goc=f=>f.name.replace(/\.\w+$/,'').toLowerCase(),phu=all.filter(f=>/\.(srt|vtt)$/i.test(f.name)),list=all.filter(f=>!phu.includes(f));choTai=choTai.then(async()=>{const loi=[];for(const [i,f] of list.entries()){try{const s=phu.find(x=>goc(x)===goc(f))||(all.length===2&&phu[0]);let sub='';
+if(s){const chu=(await s.text()).replace(/^\uFEFF/,'').replace(/(\d\d:\d\d:\d\d),(\d{3})/g,'$1.$2');sub=await taiLen(new File([chu.startsWith('WEBVTT')?chu:'WEBVTT\n\n'+chu],goc(f)+'.vtt'),'CC')}
+const ten=await taiLen(f,`${i+1}/${list.length}`);veHang(await api('queue','POST',{file:ten,sub,name:((sub?'[CC] ':'')+f.name).slice(0,200)}))}catch(e){loi.push(f.name+': '+tr(e.message))}}$('castMsg').textContent=loi.join(' | ')||'✓'})};
+$('file').onchange=()=>{themFile($('file').files);$('file').value=''};
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();themFile(e.dataTransfer.files)};
+setInterval(()=>{if(!document.hidden&&['remote','cast'].includes(tab)&&(local||$('token').value))api('queue').then(veHang).catch(()=>{})},2000);
+// Báo khi chưa kết nối được Box (không khóa phím)
+const mat=document.createElement('div');mat.id='mat';mat.hidden=true;mat.innerHTML='<b>⚠ Thiết bị chưa kết nối. Kiểm tra nguồn và thử kết nối lại</b> <button>🔄 Kết nối lại</button>';
+document.querySelector('main').prepend(mat);mat.querySelector('button').onclick=()=>run(start);
+async function kiemTra(){if(document.hidden||!(local||$('token').value))return;let ok=false;
+try{ok=(await api('devices')).some(d=>selected.has(d.id)&&(d.status.startsWith('Đã kết nối')||(d.mode==='tcl'&&!/^(Lỗi|Mất)/.test(d.status))))}catch(e){}
+mat.hidden=ok||!selected.size||tab!=='remote';document.body.classList.toggle('off',!ok);const ds=await api('devices').catch(()=>[]),ch=ds.filter(d=>selected.has(d.id));document.body.classList.toggle('tcl',ch.length>0&&ch.every(d=>d.mode==='tcl'));kieuRemote()}
+setInterval(kiemTra,3000);setTimeout(kiemTra,6000);
+// Tiện ích
+let X={kenh:[],canh:[],khoa:{}};const nghi=ms=>new Promise(r=>setTimeout(r,ms));
+const lam=async(action,ids=scope())=>{const r=await api('action','POST',{action,ids});const l=r.find(x=>!x.ok);if(l)throw Error(l.name+': '+l.result)};
+const can=()=>{if(!selected.size)throw Error(t('pick'))};
+async function chonKenh(k){const ids=scope();for(const c of k.num){await lam('key:KEYCODE_'+c,ids);await nghi(300)}say('✓ '+k.name)}
+async function chayCanh(c){const ids=scope();say('🎬 '+c.name+'…');await lam('on',ids);await nghi(4000);if(c.app){await lam('app:'+c.app,ids);await nghi(2000)}
+for(let i=0;i<Math.abs(c.vol);i++){await lam(c.vol>0?'key:VOLUME_UP':'key:VOLUME_DOWN',ids);await nghi(200)}if(c.sleep)await api('sleep','POST',{minutes:c.sleep,ids});say('✓ '+c.name)}
+function veX(x){X=x;$('kenh').replaceChildren(...x.kenh.map(k=>btn(k.name+' ('+k.num+')',()=>chonKenh(k))));$('canh').replaceChildren(...x.canh.map(c=>btn('▶ '+c.name,()=>chayCanh(c))));
+$('lockState').textContent=x.khoa.locked?'ĐANG KHOÁ':x.khoa.on?'đang bật':'đang tắt';if(x.khoa.on){$('kFrom').value=x.khoa.start;$('kTo').value=x.khoa.end}}
+const luuX=async p=>veX(await api('extra','POST',p));
+$('kAdd').onclick=()=>run(async()=>{const name=prompt('Tên kênh (ví dụ VTV1)'),num=name&&prompt('Số kênh');if(num)await luuX({kenh:[...X.kenh,{name,num:num.trim()}]})});
+$('cAdd').onclick=()=>run(async()=>{const name=prompt('Tên kịch bản (ví dụ Buổi tối)');if(!name)return;const app=prompt('Link ứng dụng cần mở (bỏ trống nếu không)','https://www.youtube.com')||'',vol=parseInt(prompt('Tăng (+) hoặc giảm (-) mấy nấc âm lượng?','0'))||0,sleep=parseInt(prompt('Tự tắt sau mấy phút? (0 = không)','60'))||0;await luuX({canh:[...X.canh,{name,app,vol,sleep}]})});
+for(const [id,loai] of [['kDel','kenh'],['cDel','canh']])$(id).onclick=()=>run(async()=>{const n=prompt('Xóa số mấy?\n'+X[loai].map((v,i)=>`${i+1}. ${v.name}`).join('\n'));if(n)await luuX({[loai]:X[loai].filter((v,i)=>i!==n-1)})});
+const khoa=(on,more=0)=>run(async()=>{const pin=prompt('Mã PIN phụ huynh (4-8 số). Lần đầu là đặt mã mới.');if(!pin)return;veX(await api('lock','POST',{pin,on,more,start:$('kFrom').value,end:$('kTo').value}));say('✓')});
+$('lockOn').onclick=()=>khoa(true);$('lockMore').onclick=()=>khoa(true,30);$('lockOff').onclick=()=>khoa(false);
+$('urlGo').onclick=()=>run(async()=>{can();const url=$('url').value.trim();if(!/^https?:\/\//i.test(url))throw Error('Link phải bắt đầu bằng http');
+if(/\.(mp4|m4v|webm|mkv|mp3|m4a|m3u8|jpe?g|png)(\?|$)/i.test(url)){const r=await api('cast','POST',{ids:[...selected],file:'',url});say(r.map(x=>`${x.ok?'✓':'✗'} ${x.name}: ${x.result}`).join('\n'))}
+else{if(url.length>290)throw Error('Link quá dài');await lam('app:'+url);say('✓')}});
+const napX=()=>{if(!document.hidden&&(local||$('token').value))api('extra').then(veX).catch(()=>{})};setInterval(napX,15000);setTimeout(napX,1000);
+// Đặt lịch theo ngày hoặc theo thứ, nhiều thao tác
+const THU=['T2','T3','T4','T5','T6','T7','CN'],PHIM={HOME:'Trang chủ',BACK:'Quay lại',DPAD_CENTER:'OK',DPAD_UP:'Lên',DPAD_DOWN:'Xuống',DPAD_LEFT:'Trái',DPAD_RIGHT:'Phải',VOLUME_UP:'Tăng âm',VOLUME_DOWN:'Giảm âm',VOLUME_MUTE:'Tắt tiếng',CHANNEL_UP:'Kênh +',CHANNEL_DOWN:'Kênh −',MEDIA_PLAY_PAUSE:'Phát/Dừng'};
+let buoc=[],dsApp=[];
+const ten=a=>a==='on'?'Bật Box':a==='off'?'Tắt Box':a.startsWith('key:')?'Nhấn '+(PHIM[a.slice(4)]||a.slice(4)):'Mở '+(dsApp.find(s=>'app:'+s.app===a)?.name||a.slice(4));
+$('nDays').innerHTML=THU.map((d,i)=>`<label><input type="checkbox" value="${i}">${d}</label> `).join('');
+$('nKey').replaceChildren(...Object.entries(PHIM).map(([k,v])=>new Option(v,k)));
+const kieu=()=>document.querySelector('[name=kieu]:checked').value;
+for(const r of document.querySelectorAll('[name=kieu]'))r.onchange=()=>{$('nDate').hidden=kieu()!=='date';$('nDays').hidden=kieu()==='date'};
+$('nType').onchange=()=>{const v=$('nType').value;$('nApp').hidden=v!=='app';$('nKey').hidden=v!=='key';$('nUrl').hidden=v!=='link'};
+const buocNay=()=>{const v=$('nType').value;if(v==='on'||v==='off')return v;if(v==='key')return 'key:'+$('nKey').value;const u=v==='app'?$('nApp').value:$('nUrl').value.trim();if(!u||u.length>290)throw Error('Chọn ứng dụng hoặc nhập link hợp lệ');return 'app:'+u};
+const veBuoc=()=>$('nSteps').replaceChildren(...buoc.map((a,i)=>{const li=document.createElement('li');li.append(ten(a)+' ',btn('✕',()=>{buoc.splice(i,1);veBuoc()}));return li}));
+$('nStep').onclick=()=>run(async()=>{buoc.push(buocNay());veBuoc()});
+$('nSave').onclick=()=>run(async()=>{const date=kieu()==='date'?$('nDate').value:'',days=date?'':[...$('nDays').querySelectorAll(':checked')].map(x=>x.value).join(''),time=$('nTime').value;
+if(!time||!(date||days))throw Error('Chọn ngày (hoặc thứ) và giờ');if(date&&new Date(date+'T'+time)<new Date())throw Error('Thời điểm này đã qua');
+await api('schedules','POST',{date,days,time,action:(buoc.length?buoc:[buocNay()]).join('\n'),ids:scope()});buoc=[];veBuoc();say('✓ Đã lưu lịch');await veLich()});
+const dmy=d=>d.split('-').reverse().join('/');
+async function veLich(){const [ls,ap,dsLich]=await Promise.all([api('schedules'),api('shortcuts'),api('devices')]);
+if(dsApp.length!==ap.length){dsApp=ap;$('nApp').replaceChildren(...ap.map(s=>new Option(s.name,s.app)))}
+$('lich').replaceChildren(...ls.map(s=>{const d=document.createElement('div'),x=document.createElement('span'),het=s.date&&new Date(s.date+'T'+s.time)<Date.now()-60000;d.className='lich';
+x.textContent=`⏰ ${s.date?dmy(s.date):[...s.days].map(i=>THU[i]).join(' ')} ${s.time} — ${s.action.split('\n').map(ten).join(' → ')}\n${s.ids?s.ids.map(i=>dsLich.find(d=>d.id===i)?.name||('#'+i+' (đã xóa)')).join(', '):'⚠ Tất cả thiết bị (lịch cũ)'}\n${s.result||(het?'⚠ Đã lỡ (app không chạy lúc đó)':'🕒 Chờ chạy')}`;
+d.append(x,btn('🗑',async()=>{await api('schedules/'+s.id,'DELETE');await veLich()}));return d}));if(!ls.length)$('lich').textContent='Chưa có lịch nào'}
+setInterval(()=>{if(!document.hidden&&tab==='time')veLich().catch(()=>{})},3000);
+// Thu gọn từng khung và cả cột bên
+for(const id of ['boxTV','boxQR']){const box=$(id),h=box.querySelector('b'),ve=()=>box.classList.toggle('shut',get('s_'+id,'0')==='1');h.classList.add('head');h.onclick=()=>{put('s_'+id,get('s_'+id,'0')==='1'?'0':'1');ve()};ve()}
+const cot=()=>{const an=get('noside','0')==='1';document.body.classList.toggle('noside',an);$('side').textContent=an?'◧ Hiện cột':'◧ Ẩn cột';fit()};
+$('side').onclick=()=>{put('noside',get('noside','0')==='1'?'0':'1');cot()};cot();
+// Chọn bố cục remote: tự động theo thiết bị, hoặc chọn tay
+const LAY=['auto','tcl','fpt'],TENLAY={auto:'Tự động',tcl:'TCL',fpt:'FPT/Android TV'};
+function kieuRemote(){const k=get('lay','auto'),tcl=k==='tcl'||(k==='auto'&&document.body.classList.contains('tcl'));$('pad').hidden=tcl;$('padT').hidden=!tcl;
+$('lay').textContent='📺 Remote: '+TENLAY[k]+(k==='auto'?(tcl?' (TCL)':' (FPT)'):'');fit()}
+$('lay').onclick=()=>{put('lay',LAY[(LAY.indexOf(get('lay','auto'))+1)%3]);kieuRemote()};
+setTimeout(kieuRemote,0);$('numTBtn').onclick=()=>{$('numT').hidden=!$('numT').hidden;fit()};
+// Cập nhật phiên bản (chỉ trên máy tính chạy app)
+function vePB(u){$('vNow').textContent=u.current;$('vNew').textContent=u.latest||u.error||'…';$('vNote').textContent=u.available?u.notes:u.latest?'✓ Bạn đang dùng bản mới nhất':'';$('vUp').hidden=!u.available;$('upd').textContent=u.available?'🔴 Có bản mới':'⬆ Cập nhật'}
+async function taiBan(u){if(!u.auto){open(u.url,'_blank');return}
+say('⏳ Đang tải bản mới, đừng tắt máy…');await api('update','POST');say('✓ Đã tải xong, app đang khởi động lại…')}
+async function capNhat(tuBam){const u=await api('update');vePB(u);
+if(u.available){if(!tuBam&&get('boqua','')===u.latest)return;
+if(!confirm(`Có bản mới ${u.latest} (đang dùng ${u.current}).\n\n${u.notes}\n\nCập nhật ngay?`)){put('boqua',u.latest);return}
+await taiBan(u)}
+else if(tuBam)say(u.error||`Bạn đang dùng bản mới nhất (${u.current})`)}
+if(local&&!popup){$('verBox').hidden=false;$('vCheck').onclick=()=>run(async()=>{$('vNew').textContent='Đang kiểm tra…';vePB(await api('update'))});$('vUp').onclick=()=>run(async()=>taiBan(await api('update')))}
+if(local&&!popup){$('upd').hidden=false;$('upd').onclick=()=>run(()=>capNhat(true));setTimeout(()=>capNhat(false).catch(()=>{}),3000)}
+theme();translate();if(get('fold','0')==='1')fold(true);setOnly(only);skin();
+if(local||token)run(boot);else $('login').hidden=false;
+</script>
+<script>
+// Kiểm thử TV TCL và xuất log
+{const sec=document.createElement('section');sec.innerHTML=`<details id="tclLab"><summary>🧪 Kiểm thử TV TCL và xuất log</summary>
+<p><small>Gửi từng phím, nhìn TV rồi bấm ✓ (TV chạy đúng) hoặc ✗ (không chạy). Kết quả được lưu và đưa vào file log.</small></p>
+<select id="tDev"></select> <button id="tDiag">🔍 Chẩn đoán (cổng, UPnP, DIAL, Cast)</button> <button id="tDialS">DIAL: xem YouTube</button> <button id="tDialL">DIAL: thử mở YouTube</button>
+<pre id="tOut" style="white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;font-size:12px"></pre>
+<div><button id="tTxt" class="on">⬇ Xuất log TXT</button> <button id="tJson">⬇ Xuất log JSON</button></div>
+<div id="tKeys"></div></details>`;
+document.querySelector('[data-tab=dev]').append(sec);
+const dev=()=>$('tDev').value,out=t=>$('tOut').textContent=typeof t==='string'?t:JSON.stringify(t,null,1);
+async function nap(){const ds=(await api('devices')).filter(d=>d.mode==='tcl'),cu=dev();$('tDev').replaceChildren(...ds.map(d=>new Option(`${d.name} (${d.ip})`,d.id)));if(cu)$('tDev').value=cu;
+if(!ds.length){$('tKeys').textContent='Chưa có TV TCL. Hãy thêm ở mục "Thêm TV TCL" phía trên.';return}
+const k=await api(`tcl/dev/${dev()}/keys`),h=document.createElement('div');
+for(const x of k.keys){const r=document.createElement('div');r.style.cssText='display:flex;gap:4px;align-items:center;border-bottom:1px solid #8883;padding:2px 0';
+const n=document.createElement('span');n.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px';n.textContent=x.key+(x.mapped.length?' ⭐':'');
+const st=document.createElement('span');st.textContent={ok:'✓',fail:'✗',unsure:'?'}[x.result]||'·';
+const b=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.style.cssText='padding:3px 9px;margin:0';e.onclick=()=>run(f);return e};
+r.append(n,st,b('Gửi',async()=>{if(x.key==='POWER'&&!confirm('Phím nguồn có thể tắt TV và chưa chắc bật lại được qua mạng. Gửi?'))return;st.textContent='…';out((await api(`tcl/dev/${dev()}/send`,'POST',{key:x.key})).result);st.textContent='⏳'}),
+b('✓',async()=>{await api(`tcl/dev/${dev()}/mark`,'POST',{key:x.key,result:'ok'});st.textContent='✓'}),b('✗',async()=>{await api(`tcl/dev/${dev()}/mark`,'POST',{key:x.key,result:'fail'});st.textContent='✗'}));h.append(r)}
+$('tKeys').replaceChildren(h)}
+$('tclLab').addEventListener('toggle',()=>{if($('tclLab').open)run(nap)});$('tDev').onchange=()=>run(nap);
+$('tDiag').onclick=()=>run(async()=>{out('Đang chẩn đoán, khoảng 15-30 giây...');out(await api(`tcl/dev/${dev()}/diagnose`,'POST'))});
+$('tDialS').onclick=()=>run(async()=>out((await api(`tcl/dev/${dev()}/dial`,'POST',{action:'status'})).result));
+$('tDialL').onclick=()=>run(async()=>out((await api(`tcl/dev/${dev()}/dial`,'POST',{action:'launch'})).result));
+for(const [id,f] of [['tTxt','txt'],['tJson','json']])$(id).onclick=()=>run(async()=>{const r=await fetch(`/api/tcl/dev/${dev()}/report?fmt=${f}`,{headers:{'X-Access-Key':$('token').value}});if(!r.ok)throw Error((await r.json()).detail);
+const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=`tcl-log.${f}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});}
+</script>
+<script>
+// Tab Thiết bị: danh sách có thanh nút, danh mục hãng và mẫu
+{const tab=document.querySelector('[data-tab=dev]'),ss=[...tab.children];
+for(const x of ss.slice(1,3))x.hidden=true; // form cũ (TCL, thêm nhanh) được thay bằng form chung bên dưới
+const bar=document.createElement('div');bar.id='dbar';bar.hidden=true;
+bar.innerHTML='<b id="dCount"></b> <button id="dConn" class="on"></button><button id="dPair">🔗 Ghép nối</button><button id="dEdit">✏ Sửa</button><button id="dDel">🗑 Xóa</button>';
+$('list').before(bar);
+const form=document.createElement('section');form.id='dForm';
+form.innerHTML=`<h3 id="dTitle">➕ Thêm thiết bị</h3>
+<label style="grid-column:1/-1"><span id="lblFind"></span><input id="fFind" list="fFindList"></label><datalist id="fFindList"></datalist><div class="dg"><label>Loại<select id="fLoai"></select></label><label>Hãng<select id="fHang"></select></label><label>Mẫu<select id="fMau"></select></label>
+<label>Giao thức<select id="fDrv"></select></label><label>Tên<input id="fName" placeholder="Phòng khách"></label><label>IP<input id="fIp" placeholder="192.168.1.100" inputmode="decimal"></label>
+<label>Cổng<input id="fPort" type="number" min="1" max="65535"></label></div>
+<p id="fNote"></p><div><button id="fIdent"></button><button id="fTest">🔌 Kết nối thử</button><button id="fSave" class="on">💾 Lưu</button><button id="fCancel" hidden>Hủy sửa</button></div><p id="fMsg" aria-live="polite"></p>`;
+ss[0].after(form);
+let cat=[],drv={},editId=null,ds=[];
+const uniq=a=>[...new Set(a)],opt=(el,vals)=>el.replaceChildren(...vals.map(v=>new Option(v,v)));
+const cur=()=>cat.find(c=>c.loai===$('fLoai').value&&c.hang===$('fHang').value&&c.mau===$('fMau').value);
+const ap=(c)=>{if(!c)return;const dr=c.driver==='custom'?($('fDrv').value||'remote'):c.driver;
+$('fPort').value=c.driver==='custom'?({remote:6466,tcl:4123,cast:8009}[dr]):c.cong;
+$('fNote').innerHTML=`<span class="tt tt${c.trang_thai}">${c.trang_thai}</span> Xác thực: ${c.xac_thuc}. ${c.ghi_chu}`;
+$('fTest').disabled=$('fSave').disabled=!c.driver;if(!c.driver)$('fMsg').textContent='⚠ Chưa có driver cho mẫu này nên chưa thể kết nối. Bạn có thể chạy "Chẩn đoán" để thu thập thông tin gửi nhà phát triển.'};
+const chonMau=()=>{const c=cur();if(c&&c.driver&&c.driver!=='custom')$('fDrv').value=c.driver;ap(c)};
+const chonHang=()=>{opt($('fMau'),cat.filter(c=>c.loai===$('fLoai').value&&c.hang===$('fHang').value).map(c=>c.mau));chonMau()};
+const chonLoai=()=>{opt($('fHang'),uniq(cat.filter(c=>c.loai===$('fLoai').value).map(c=>c.hang)));chonHang()};
+$('fLoai').onchange=chonLoai;$('fHang').onchange=chonHang;$('fMau').onchange=chonMau;
+$('fDrv').onchange=()=>{$('fPort').value={remote:6466,tcl:4123,cast:8009}[$('fDrv').value]};
+const datForm=(d)=>{editId=d?d.id:null;$('dTitle').textContent=d?'✏ Sửa thiết bị':'➕ Thêm thiết bị';$('fCancel').hidden=!d;$('fMsg').textContent='';
+if(d){const c=cat.find(x=>x.driver===d.mode)||cat.find(x=>x.driver==='custom');$('fLoai').value=c.loai;chonLoai();$('fHang').value=c.hang;chonHang();$('fMau').value=c.mau;ap(c);
+$('fDrv').value=d.mode;$('fName').value=d.name;$('fIp').value=d.ip;$('fPort').value=d.port;form.scrollIntoView({behavior:'smooth',block:'nearest'})}else{$('fName').value=$('fIp').value='';chonLoai()}};
+$('fCancel').onclick=()=>datForm(null);
+$('fTest').onclick=()=>run(async()=>{const ip=$('fIp').value.trim(),port=+$('fPort').value,m=$('fMsg'),dr=$('fDrv').value;if(!ip)throw Error('Hãy nhập IP');
+m.textContent='Đang kiểm tra cổng...';const r=await api('devices/test','POST',{ip,port});
+if(!r.open){m.textContent=`❌ Cổng ${port}: ${r.state}. Kiểm tra TV đã bật, cùng mạng và đúng cổng chưa. Bạn có thể đổi cổng hoặc chọn mẫu khác.`;return}
+if(dr==='tcl'){await api('tcl/test','POST',{ip,port});m.textContent=confirm('TV vừa nhận lệnh GIẢM ÂM LƯỢNG một nấc.\nTV có phản ứng đúng không?')?`✓ Kết nối được (${r.ms} ms) và TV phản hồi. Bấm Lưu.`:'⚠ Cổng mở nhưng TV không phản hồi đúng. Thử cổng hoặc mẫu khác.'}
+else m.textContent=`✓ Cổng ${port} đang mở (${r.ms} ms). `+(dr==='remote'?'Bấm Lưu, rồi chọn thiết bị và bấm Ghép nối để nhập mã PIN trên TV.':'Bấm Lưu.')});
+$('fSave').onclick=()=>run(async()=>{const body={name:$('fName').value.trim()||'Thiết bị',ip:$('fIp').value.trim(),mode:$('fDrv').value,port:+$('fPort').value};
+if(!body.ip)throw Error('Hãy nhập IP');
+if(editId)await api('devices/'+editId,'PATCH',body);else await api('devices','POST',body);
+$('fMsg').textContent='✓ Đã lưu';datForm(null);await devices()});
+// Danh sách: chọn bằng ô tích, nút thao tác nằm trên đầu
+const nhan=m=>({remote:'Android TV',tcl:'TCL Legacy',cast:'Cast'}[m]||m);
+const chon=()=>ds.filter(d=>selected.has(d.id));
+const veBar=()=>{const c=chon();bar.hidden=!c.length;$('dCount').textContent=`${t('selected')} ${c.length}`;$('dEdit').disabled=c.length!==1;$('dConn').disabled=!c.length||c.every(d=>d.mode==='cast');
+$('dPair').disabled=c.length!==1||c[0].mode!=='remote';$('dPair').title=$('dPair').disabled?'Chọn đúng 1 thiết bị Android TV':''};
+const dangNoi=new Set();
+const ST={connected:['🟢','stConnected'],connecting:['🟡','stConnecting'],reconnecting:['🟡','stReconnecting'],pairing:['🟠','stPairing'],error:['🔴','stError'],offline:['🔴','stOffline'],unknown:['⚪','stUnknown'],cast:['🔵','stCast']};
+devices=async function(){ds=await api('devices');
+for(const i of [...selected])if(!ds.some(d=>d.id===i))selected.delete(i);put('sel',JSON.stringify([...selected]));window.v23Devices?.(ds);
+const q=($('dFilter').value||'').trim().toLowerCase(),hien=ds.filter(d=>!q||`${d.name} ${d.ip} ${nhan(d.mode)}`.toLowerCase().includes(q));
+$('list').replaceChildren(...hien.map(d=>{const state=dangNoi.has(d.id)?'connecting':d.state,[ic,k]=ST[state]||ST.unknown;
+const c=document.createElement('input');c.type='checkbox';c.checked=selected.has(d.id);
+c.onchange=()=>{c.checked?selected.add(d.id):selected.delete(d.id);put('sel',JSON.stringify([...selected]));window.v23Devices?.(ds);run(devices)};
+const main=el('div',null,'main');main.append(el('b',d.name),el('small',`${d.ip}:${d.port} • ${nhan(d.mode)}`+(state==='connected'&&d.on!=null?' • '+t(d.on?'boxOn':'boxStandby'):'')));
+if(d.error&&!['connected','connecting','pairing'].includes(state))main.append(el('small',d.error));
+const p=el('div',null,'dRow dv');p.append(c,main,el('span',`${ic} ${t(k)}`+(state==='pairing'&&d.pair_left?` (${d.pair_left}s)`:''),'st st-'+state));return p}));
+if(!ds.length)$('list').textContent=t('noDev');else if(!hien.length)$('list').textContent=t('noMatch');
+$('info').replaceChildren(...chon().map(d=>row(`${d.status.startsWith('Đã')?'🟢':'🔴'} ${d.name}${d.current_app?' • '+d.current_app:''}${d.volume&&d.volume.max?` • 🔊 ${d.volume.level}/${d.volume.max}`:''}`)));veBar();return ds};
+$('dFilter').oninput=()=>devices().catch(()=>{});
+// Kết nối: cảnh báo hợp lý khi đang kết nối / đã kết nối
+$('dConn').onclick=()=>run(async()=>{
+  let list=chon().filter(d=>d.mode!=='cast');if(!list.length)return;
+  const busy=list.filter(d=>dangNoi.has(d.id)||d.state==='connecting');
+  if(busy.length){say(t('busyConn'));list=list.filter(d=>!busy.includes(d));if(!list.length)return}
+  const live=list.filter(d=>d.state==='connected');let q='';
+  if(live.length){if(confirm(`${live.map(d=>d.name).join(', ')} ${t('askReconn')}`))q='?force=1';else{list=list.filter(d=>!live.includes(d));if(!list.length)return}}
+  list.forEach(d=>dangNoi.add(d.id));devices().catch(()=>{});
+  const out=await Promise.all(list.map(async d=>{try{return `✓ ${d.name}: ${tr((await api(`devices/${d.id}/connect${q}`,'POST')).message)}`}catch(e){selected.delete(d.id);return `✗ ${d.name}: ${e.message.startsWith('InvalidAuth')?t('needPair'):tr(e.message)}`}finally{dangNoi.delete(d.id)}}));
+  put('sel',JSON.stringify([...selected]));say(out.join('\n'));await devices()});
+// Nhận dạng từ IP: tự chọn hãng, mẫu, giao thức, cổng theo danh mục
+const nhanDang=async()=>{const ip=$('fIp').value.trim(),m=$('fMsg');if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip))throw Error('Hãy nhập IP');
+m.textContent=t('identBusy');const d=(await api('identify?ip='+encodeURIComponent(ip))).device;
+if(!d){m.textContent=t('identNone');return}
+const g=d.goi_y;if(!g){m.textContent=`${[d.name,d.brand,d.model].filter(Boolean).join(' • ')}. ${t('portsOpen')}: ${d.ports.join(', ')||'—'}. ${t('identUnk')}`;return}
+$('fLoai').value=g.loai;chonLoai();$('fHang').value=g.hang;chonHang();$('fMau').value=g.mau;chonMau();
+if(g.driver){$('fDrv').value=g.driver;$('fPort').value=g.cong}
+if(!editId||!$('fName').value)$('fName').value=$('fName').value||d.name;
+m.textContent=`${t('identOk')}: ${g.hang} – ${g.mau} (${t('conf')}: ${g.do_tin_cay}). ${t('portsOpen')}: ${d.ports.join(', ')}. ${g.ly_do.join('; ')}`};
+$('fIdent').onclick=()=>run(nhanDang);
+$('fIp').onchange=()=>{if(!editId&&/^\d+\.\d+\.\d+\.\d+$/.test($('fIp').value.trim()))run(nhanDang)};
+window.nhanDangIP=async ip=>{datForm(null);$('fIp').value=ip;form.scrollIntoView({behavior:'smooth',block:'nearest'});await nhanDang()};
+// Tìm nhanh hãng/mẫu trong danh mục
+$('fFind').onchange=()=>{const c=cat.find(x=>`${x.hang} — ${x.mau}`===$('fFind').value)||cat.find(x=>`${x.hang} ${x.mau}`.toLowerCase().includes($('fFind').value.trim().toLowerCase()));
+ if(!c)return;$('fLoai').value=c.loai;chonLoai();$('fHang').value=c.hang;chonHang();$('fMau').value=c.mau;chonMau()};
+const nhanMoi=()=>{$('dPair').textContent=t('pairBtn');$('dEdit').textContent=t('editBtn');$('dDel').textContent=t('delBtn');veBar();$('dConn').textContent=t('connBtn');$('fIdent').textContent=t('ident');$('dFilter').placeholder=t('filterPh');$('fFind').placeholder=t('findPh');$('lblFind').textContent=t('lblFind')};
+nhanMoi();$('lang').addEventListener('change',nhanMoi);
+$('dEdit').onclick=()=>datForm(chon()[0]);
+$('dPair').onclick=()=>run(()=>pair(chon()[0]));
+$('dDel').onclick=()=>run(async()=>{const c=chon();if(!c.length||!confirm(`Xóa ${c.length} thiết bị?\n${c.map(d=>d.name).join(', ')}`))return;for(const d of c){await api('devices/'+d.id,'DELETE');selected.delete(d.id)}put('sel',JSON.stringify([...selected]));await devices()});
+api('catalog').then(r=>{cat=r.items;drv=r.drivers;$('fFindList').replaceChildren(...cat.map(c=>new Option(`${c.hang} — ${c.mau}`)));$('fDrv').replaceChildren(...Object.entries(drv).map(([k,v])=>new Option(v,k)));opt($('fLoai'),uniq(cat.map(c=>c.loai)));chonLoai()}).catch(()=>{});
+}
+</script>
+<script>
+// v2.3: điều khiển trước, quản lý sau; không thay driver hoặc giao thức.
+{
+const main=document.querySelector('main'),tv=document.querySelector('[data-tab=remote]');
+const trPage=(id,...nodes)=>{const d=document.createElement('div');d.dataset.tab=id;d.hidden=true;const w=document.createElement('div');w.className='page';w.append(...nodes);d.append(w);main.append(d);return w};
+const E=(tag,txt='',cls='')=>{const x=document.createElement(tag);x.textContent=txt;if(cls)x.className=cls;return x};
+const B=(txt,fn,cls='')=>{const x=E('button',txt,cls);x.type='button';x.onclick=fn;return x};
+const vi=(a,b)=>lang==='vi'?a:b;
+let cache=[],loaded=false,groupMode=false,expanded=false,lastSignature='';
+function readList(key){try{const a=JSON.parse(get(key,'[]'));return Array.isArray(a)?a:[]}catch(e){return []}}
+let fav=readList('v23fav').filter(Number.isInteger),groups=readList('v23groups').filter(g=>g&&typeof g.name==='string'&&Array.isArray(g.ids));
+const storeGroup=()=>put('v23groups',JSON.stringify(groups));
+const targets=()=>cache.filter(d=>selected.has(d.id));
+const targetLabel=()=>{const c=targets();return !c.length?vi('Chọn thiết bị','Select device'):c.length===1?c[0].name:vi('Nhóm '+c.length+' thiết bị',c.length+' devices')};
+const names=()=>targets().map(d=>d.name).join(', ');
+const stateOf=d=>({connected:vi('Đã kết nối','Connected'),connecting:vi('Đang kết nối','Connecting'),pairing:vi('Chờ ghép nối','Pairing'),reconnecting:vi('Đang nối lại','Reconnecting'),offline:vi('Mất kết nối','Offline'),error:vi('Lỗi kết nối','Error'),cast:vi('Chỉ phát nội dung','Cast only'),unknown:vi('Chưa kết nối','Not connected')}[d.state]||tr(d.status||'Chưa kiểm tra'));
+const model=d=>({remote:'Android TV / Box',tcl:'TCL Legacy',cast:'Google Cast'}[d.mode]||d.mode);
+const connected=d=>d.state==='connected'||d.state==='cast';
+const signature=()=>JSON.stringify([lang,cache.map(d=>[d.id,d.name,d.mode,d.state,d.status,d.on]),[...selected],fav,groups,groupMode,loaded]);
+trPage('cast',$('boxTV'));trPage('auto',$('boxX'));
+const st=document.createElement('section');st.className='cd';st.innerHTML='<h3>Giao diện</h3><div id="stBtn"></div>';
+const st2=document.createElement('section');st2.className='cd';st2.innerHTML='<h3>Ứng dụng và nâng cao</h3><div id="stApp"></div>';
+const pg=trPage('settings',st,st2);
+$('stBtn').append(...['theme','lang','skin','lay','only','side'].map(id=>$(id)));
+$('stApp').append(...['upd','pop','fold'].map(id=>$(id)));
+$('stApp').append(B('Kênh, kịch bản, khóa trẻ em',()=>go('auto')),B('Hướng dẫn & cập nhật',()=>go('help')));
+if(local)$('stApp').append(B('Nhật ký kết nối',()=>go('remote#boxC')));
+const top=E('div');top.id='top';
+top.innerHTML='<button class="brand2" id="home" aria-label="Trang chủ"><img src="/icon.png" alt=""><span><b>HACHIHI</b><small>Smart Remote</small></span></button><div id="menus"></div><button id="chip" title="Thiết bị đang chọn"><span class="dot" id="chipDot"></span><span id="chipTxt">Chọn thiết bị</span></button><div id="tools"></div>';
+document.body.prepend(top);
+// Một menu chức năng, một menu màu, và nút fullscreen riêng ở góc phải.
+const extras=E('div','','mn v23-more');extras.id='v23More';
+const themePicker=E('div','','mn');themePicker.id='themePicker';
+const moreMenu=E('div','','dd head-dropdown');moreMenu.id='mainDropdown';
+const themeMenu=E('div','','dd head-dropdown');themeMenu.id='themeDropdown';
+function closeMenus(){
+ for(const [p,b] of [[extras,moreBtn],[themePicker,themeBtn]]){
+  p.classList.remove('open');b.setAttribute('aria-expanded','false');
+ }
+}
+function toggleMenu(p,b){
+ const was=p.classList.contains('open');closeMenus();
+ if(!was){p.classList.add('open');b.setAttribute('aria-expanded','true')}
+}
+const moreBtn=B('',e=>{e.stopPropagation();toggleMenu(extras,moreBtn)},'top-quick');
+moreBtn.id='functionsQuick';moreBtn.setAttribute('aria-controls','mainDropdown');
+const themeBtn=B('',e=>{e.stopPropagation();toggleMenu(themePicker,themeBtn)},'top-quick');
+themeBtn.id='themeQuick';themeBtn.setAttribute('aria-controls','themeDropdown');
+const fullBtn=B('',()=>{closeMenus();enterRemoteOnly()},'top-quick');fullBtn.id='fullQuick';
+extras.append(moreBtn,moreMenu);themePicker.append(themeBtn,themeMenu);
+$('tools').append(extras,themePicker,fullBtn);closeMenus();
+function setHead(b,icon,label,tooltip=label){
+ b.replaceChildren(E('span',icon,'head-icon'),E('span',label,'head-label'));
+ b.title=tooltip;b.setAttribute('aria-label',tooltip);
+}
+function go(dest){
+ closeMenus();const [n,id]=dest.split('#');
+ if(only)exitRemoteOnly();
+ if(n==='remote'&&id&&document.body.classList.contains('noside'))$('side').click();
+ show(n);if(id)setTimeout(()=>{const e=$(id);if(e?.tagName==='DETAILS')e.open=true;else if(e?.closest('details'))e.closest('details').open=true;e?.scrollIntoView({block:'center',behavior:'smooth'});if(id==='url')e?.focus()},60);else scrollTo(0,0)
+}
+const themeModes=[
+ ['day','☀','Ban ngày','Day'],
+ ['night','☾','Ban đêm','Night'],
+ ['dawn','🌅','Bình minh','Dawn'],
+ ['dusk','◒','Hoàng hôn','Dusk'],
+ ['auto','◐','Tự động theo giờ','Auto by time']
+];
+function updateMenuActive(){
+ moreMenu.querySelectorAll('[data-page]').forEach(b=>{
+  if(b.dataset.page===tab)b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');
+ });
+}
+function labelTheme(){
+ const mode=themeModes.find(m=>m[0]===get('theme','day'))||themeModes[0];
+ setHead(themeBtn,mode[1],vi('Sáng / tối','Appearance'),vi('Giao diện: ','Theme: ')+vi(mode[2],mode[3]));
+ for(const b of themeMenu.querySelectorAll('[data-theme-choice]')){
+  const chosen=b.dataset.themeChoice===mode[0];b.setAttribute('aria-checked',String(chosen));
+  b.querySelector('.theme-check').textContent=chosen?'✓':'';
+ }
+}
+themeMenu.setAttribute('role','group');themeMenu.setAttribute('aria-label','Giao diện / Appearance');
+function navLabel(){
+ setHead(moreBtn,'☰',vi('Menu','Menu'),vi('Chức năng','Functions'));
+ setHead(fullBtn,'⛶',vi('Toàn màn hình','Full screen'));
+ $('back').textContent='⤢';$('back').title=vi('Thoát toàn màn hình','Exit full screen');$('back').setAttribute('aria-label',$('back').title);
+ const entries=[
+  ['remote','Điều khiển','Remote'],
+  ['dev','Thiết bị / Quét mạng','Devices / Scan'],
+  ['remote#quickDetails','Điều khiển nhanh / Ứng dụng','Quick control / Apps'],
+  ['cast','Phát nội dung','Media'],
+  ['auto','Gửi link / Kênh / Kịch bản','Links / Channels / Scenes'],
+  ['time','Lịch hẹn','Schedules'],
+  ['remote#sleepDetails','Hẹn giờ tắt nhanh','Sleep timer'],
+  ...(local?[['remote#qrCard','Kết nối điện thoại (QR)','Connect phone (QR)'],['remote#boxC','Nhật ký kết nối','Connection log']]:[]),
+  ['settings','Cài đặt','Settings'],
+  ['help','Hướng dẫn & giới thiệu','Help & about'],
+  ['help#v23Terms','Điều khoản sử dụng','Terms of use']
+ ];
+ moreMenu.replaceChildren(...entries.map(([dest,v,e])=>{
+  const b=B(vi(v,e),()=>go(dest));if(!dest.includes('#'))b.dataset.page=dest;return b
+ }),B(vi('Phản hồi','Feedback'),()=>{closeMenus();$('feedback').click()}));
+ themeMenu.replaceChildren(...themeModes.map(([mode,icon,v,e])=>{
+  const b=B('',()=>{$('theme').value=mode;$('theme').dispatchEvent(new Event('change'));labelTheme();closeMenus()});
+  b.dataset.themeChoice=mode;b.setAttribute('role','radio');b.append(E('span',icon+'  '+vi(v,e)),E('span','','theme-check'));return b
+ }));
+ themeMenu.setAttribute('role','radiogroup');
+ updateMenuActive();labelTheme();
+ // Các tiêu đề được cập nhật mà không tạo lại hoặc mất trạng thái các control gốc.
+ for(const [id,v,e] of [['qrTitle243','Kết nối điện thoại','Connect phone'],['qrHint243','Mở camera điện thoại và quét mã QR','Open your phone camera and scan the QR code'],['quickSummary','Điều khiển nhanh & ứng dụng','Quick control & apps'],['sceneSummary','Gửi nội dung & kịch bản','Media & scenes'],['sleepSummary','Hẹn giờ tắt nhanh','Sleep timer'],['stateSummary','Thông tin và trạng thái','Information & status']]){
+  if($(id))$(id).textContent=vi(v,e);
+ }
+}
+$('theme').addEventListener('change',labelTheme);
+$('home').onclick=()=>go('remote');
+$('chip').onclick=()=>{go('remote');expanded=true;render(true);$('deviceRail').scrollIntoView({block:'nearest'})};
+document.addEventListener('click',e=>{if(!e.target.closest('#v23More,#themePicker'))closeMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+const rail=E('section','','v23-rail');rail.id='deviceRail';
+rail.innerHTML='<div class="railHead"><h3 id="railTitle">Thiết bị của tôi</h3><button id="railAdd" class="railAdd" type="button">＋</button></div><button id="targetToggle" type="button" aria-expanded="false"><span><b id="targetName">Chọn thiết bị</b><small id="targetStatus">Chưa kết nối</small></span><span id="targetChevron">⌄</span></button><div id="railBody"><div class="railMode"><button type="button" id="singleMode">Một TV</button><button type="button" id="multiMode">Chọn nhóm</button></div><div id="railDevices"></div><div id="groupTools" hidden><button type="button" id="allDevices">Chọn tất cả</button><button type="button" id="clearDevices">Bỏ chọn</button><button type="button" id="saveGroup">Lưu nhóm</button></div><div class="railSub" id="groupTitle">Nhóm đã lưu</div><div id="railGroups"></div><button type="button" id="manageDev" class="railManage">＋ Tìm và quản lý thiết bị</button></div>';
+tv.prepend(rail);
+const side=$('boxA').parentElement;side.classList.add('dashR');
+const qc=E('section','','cd');qc.id='qrCard';qc.hidden=!local;
+qc.innerHTML='<h3 id="qrTitle243">Kết nối điện thoại</h3><p id="qrHint243" class="qr-hint">Mở camera điện thoại và quét mã QR</p><div class="qrRow"><div id="qrBox"></div><div><small>Đường dẫn trong LAN</small><div class="lk"><code id="lkTxt">…</code><button id="lkCopy">Sao chép</button></div></div></div>';
+const sm=E('section','','cd');sm.id='sumCard';
+sm.innerHTML='<details class="dash-fold" id="quickDetails"><summary id="quickSummary">Điều khiển nhanh &amp; ứng dụng</summary><div><div class="dash-status"><div><h2>Thiết bị đang chọn</h2><small id="dashDetail">Chọn thiết bị để bắt đầu</small></div><span id="dashState" class="st">Chưa chọn</span></div><div id="powerShortcuts"></div><div id="appCard"><h3>Ứng dụng yêu thích</h3><div id="appGrid"></div><button type="button" id="pinAccess" class="subtle">Quản lý lối tắt</button></div></div></details><details class="dash-fold"><summary id="sceneSummary">Gửi nội dung &amp; kịch bản</summary><div class="qk"><button data-go="auto#url">🔗 Gửi link</button><button data-go="cast">▶ Phát ảnh / video</button><button data-go="auto#kenh">☆ Kênh yêu thích</button><button data-go="auto#canh">⚡ Kịch bản</button></div></details><details class="dash-fold" id="sleepDetails"><summary id="sleepSummary">Hẹn giờ tắt nhanh</summary><div id="sSleepBtn"><h3>Hẹn giờ tắt nhanh</h3></div></details><details class="dash-fold" id="v23State"><summary id="stateSummary">Thông tin và trạng thái</summary><div class="sum"><div><b>App đang mở</b><span id="sApp">—</span></div><div><b>Khóa trẻ em (toàn hệ thống)</b><span id="sLock">—</span></div></div></details>';
+side.prepend(qc,sm);
+$('powerShortcuts').append($('quick'));
+$('appGrid').append($('apps'));const onlyApps=E('div');onlyApps.id='onlyApps';$('pad').querySelector('.brand').before(onlyApps);let appSig='';
+$('pinAccess').onclick=()=>{$('boxA').open=true;$('boxA').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('qrBox').append($('qr'));qc.append($('newCode'));$('sSleepBtn').append(...[...$('left').parentElement.childNodes]);
+const s90=B('90′',()=>run(async()=>{await api('sleep','POST',{minutes:90,ids:scope()});await conLai()}));s90.dataset.sleep='90';$('left').before(s90);
+$('lkCopy').onclick=()=>run(async()=>{const val=$('phoneQR').textContent;if(!val)return;try{if(!navigator.clipboard)throw Error('clipboard');await navigator.clipboard.writeText(val);say('✓')}catch(e){prompt(vi('Sao chép đường dẫn:','Copy link:'),val)}});
+for(const b of sm.querySelectorAll('[data-go]'))b.onclick=()=>go(b.dataset.go);
+$('boxA').querySelector('summary').textContent='Công cụ bổ sung';$('boxA').open=false;$('boxQR').style.display='none';$('boxC').open=false;$('boxC').querySelector('summary').textContent='Nhật ký kết nối';
+const nt=B('123 · Phím số',()=>{const n=$('num');n.hidden=!n.hidden;nt.setAttribute('aria-expanded',String(!n.hidden));fit()});nt.id='v23Num';$('num').before(nt);$('num').hidden=true;nt.setAttribute('aria-expanded','false');
+const sl=E('div','','v23-target-schedule');sl.id='scheduleScope';const sb=E('span');sb.id='scheduleTargets';sl.append(sb,B('Đổi thiết bị',()=>go('remote')));$('nSave').before(sl);
+const scopeBadge=E('div','','v23-only-target');scopeBadge.id='onlyTarget';document.body.append(scopeBadge);
+const savedTerms=()=>{const guide=$('guide');for(const h of guide.querySelectorAll('h2'))if(/Điều khoản|Terms of use/i.test(h.textContent)){h.id='v23Terms';return}const h=E('h2',vi('Điều khoản sử dụng','Terms of use'));h.id='v23Terms';guide.append(h,E('p',vi('Chỉ dùng với thiết bị được phép điều khiển. Chủ thiết bị chịu trách nhiệm xác minh lệnh và bảo mật truy cập từ xa.','Only control authorized devices. Verify commands and protect remote access.')))};
+savedTerms();
+function selectIds(ids,keepOpen=false){
+ stop();if(holding||rec)run(talkEnd);selected.clear();for(const i of ids)if(cache.some(d=>d.id===i))selected.add(i);
+ put('sel',JSON.stringify([...selected]));if(!keepOpen)expanded=false;
+ render(true);conLai().catch(()=>{});devices().catch(()=>{});
+}
+$('railAdd').onclick=$('manageDev').onclick=()=>go('dev');
+$('targetToggle').onclick=()=>{expanded=!expanded;render(true)};
+$('singleMode').onclick=()=>{groupMode=false;if(selected.size>1)selectIds([[...selected][0]],true);else render(true)};
+$('multiMode').onclick=()=>{groupMode=true;render(true)};
+$('allDevices').onclick=()=>{groupMode=true;selectIds(cache.map(d=>d.id),true)};
+$('clearDevices').onclick=()=>selectIds([],true);
+$('saveGroup').onclick=()=>{if(selected.size<2)return say('Chọn ít nhất 2 thiết bị');const name=prompt('Tên nhóm',names().slice(0,40))?.trim();if(!name)return;const g={name:name.slice(0,60),ids:[...selected]};groups=groups.filter(x=>x.name!==g.name);groups.push(g);storeGroup();render(true)};
+function render(force=false){
+ const c=targets(),same=signature();if(!force&&same===lastSignature){renderStatus(c);return}lastSignature=same;
+ rail.classList.toggle('expanded',expanded);$('targetToggle').setAttribute('aria-expanded',String(expanded));$('targetChevron').textContent=expanded?'⌃':'⌄';
+ $('railTitle').textContent=vi('Thiết bị của tôi','My devices');$('targetName').textContent=targetLabel();
+ $('singleMode').textContent=vi('Một TV','Single');$('multiMode').textContent=vi('Chọn nhóm','Group');$('singleMode').classList.toggle('active',!groupMode);$('multiMode').classList.toggle('active',groupMode);
+ $('groupTools').hidden=!groupMode;$('saveGroup').disabled=c.length<2;
+ const ordered=[...cache].sort((a,b)=>Number(fav.includes(b.id))-Number(fav.includes(a.id)));
+ $('railDevices').replaceChildren(...ordered.map(d=>{
+   const r=E('div','','railDevice'+(selected.has(d.id)?' selected':''));
+   const b=B('',()=>{if(groupMode){const set=new Set(selected);set.has(d.id)?set.delete(d.id):set.add(d.id);selectIds([...set],true)}else selectIds([d.id]);},'railChoice');
+   b.setAttribute('aria-pressed',String(selected.has(d.id)));const mark=E('span',groupMode?(selected.has(d.id)?'☑':'☐'):'▣','railIcon');
+   const content=E('span','','railText');content.append(E('b',d.name),E('small',model(d)+' · '+stateOf(d),'devState '+(connected(d)?'good':'')));b.append(mark,content);
+   const star=B(fav.includes(d.id)?'★':'☆',()=>{fav=fav.includes(d.id)?fav.filter(i=>i!==d.id):[...fav,d.id];put('v23fav',JSON.stringify(fav));render(true)},'star');star.title=vi('Ghim thiết bị','Favorite device');star.setAttribute('aria-label',star.title);star.setAttribute('aria-pressed',String(fav.includes(d.id)));r.append(b,star);return r
+ }));if(!cache.length)$('railDevices').append(E('p',loaded?vi('Chưa có thiết bị. Bấm tìm thiết bị.','No devices. Scan for devices.'):vi('Đang tải thiết bị…','Loading…'),'muted'));
+ $('groupTitle').hidden=!groups.length;
+ $('railGroups').replaceChildren(...groups.map(g=>{
+   const r=E('div','','railGroup'),existing=g.ids.filter(i=>cache.some(d=>d.id===i));const b=B(g.name+' · '+existing.length,()=>{groupMode=true;selectIds(existing)},'groupChoice');b.disabled=!existing.length;
+   const del=B('×',()=>{if(confirm(vi('Xóa nhóm '+g.name+'?','Delete '+g.name+'?'))){groups=groups.filter(x=>x!==g);storeGroup();render(true)}},'star');del.title='Xóa nhóm';r.append(b,del);return r
+ }));
+ document.body.classList.toggle('tcl',c.length>0&&c.every(d=>d.mode==='tcl'));kieuRemote();renderStatus(c);
+}
+function renderStatus(c){
+ const n=c.length,k=c.filter(connected).length,allRemote=n>0&&c.every(d=>d.mode==='remote'),allControl=n>0&&c.every(d=>d.mode!=='cast');
+ $('targetStatus').textContent=n===1?stateOf(c[0]):n?k+'/'+n+' '+vi('kết nối','connected'):vi('Chọn TV hoặc Box','Choose a TV or box');
+ $('chipTxt').textContent=targetLabel();$('chipDot').className='dot '+(n?(k===n?'ok':'bad'):'');
+ $('dashDetail').textContent=n?names():vi('Chọn một thiết bị từ danh sách','Select a device');
+ $('dashState').textContent=n?k+'/'+n+' '+vi('kết nối','connected'):vi('Chưa chọn','Not selected');$('dashState').className='st '+(k&&k===n?'st-connected':'st-unknown');
+ $('scheduleTargets').textContent=vi('Thiết bị nhận lịch: ','Schedule targets: ')+(n?names():vi('Chưa chọn','None'));
+ $('nSave').disabled=!n;$('onlyTarget').textContent=targetLabel();
+ $('sApp').textContent=n===1?(c[0].current_app||'—'):n>1?vi('Nhiều thiết bị','Multiple devices'):'—';
+ $('sLock').textContent=X.khoa?.locked?'Đang khóa':X.khoa?.on?'Đang bật':'Đang tắt';
+ // Không trình bày như TCL có lệnh nguồn ON/OFF độc lập khi driver chỉ có toggle.
+ const quick=[...$('quick').querySelectorAll('button')];quick.forEach((b,i)=>{b.disabled=i<2?!allRemote:!allControl;b.title=b.disabled?vi('Chọn thiết bị hỗ trợ thao tác này','Select supported devices'):''});
+ $('apps').querySelectorAll('button').forEach(b=>{b.disabled=!allRemote;b.title=b.disabled?'Chỉ Android TV / Box':''});
+ const as=JSON.stringify([apps,allRemote]);if(as!==appSig){appSig=as;onlyApps.replaceChildren(...apps.map(a=>{const b=B(a.name,()=>run(()=>act('app:'+a.app)));b.disabled=!allRemote;return b}))}
+ document.querySelectorAll('[data-sleep]').forEach(b=>{b.disabled=!allRemote;b.title=b.disabled?'Chỉ Android TV / Box':''});
+ for(const p of document.querySelectorAll('.remote [data-k]')){p.disabled=!allControl||(p.dataset.k==='POWER'&&n!==1);if(p.disabled)p.title=p.dataset.k==='POWER'&&n>1?'Nhóm: dùng Bật/Tắt riêng':'Chọn TV / Box';else p.title=p.getAttribute('aria-label')||p.dataset.k}
+ $('mic').disabled=n!==1||!allRemote;$('mic').title=$('mic').disabled?'Chọn một Android TV':'Giữ để nói';
+ const hint=allRemote?'':n&&c.some(d=>d.mode==='tcl')?'TCL: dùng phím nguồn riêng; chưa hỗ trợ bật/tắt độc lập, hẹn giờ và mở app.':n&&c.some(d=>d.mode==='cast')?'Google Cast: chỉ phát nội dung.':'';
+ $('capHint').textContent=hint;$('capHint').hidden=!hint;
+}
+const cap=E('p','','capHint');cap.id='capHint';$('powerShortcuts').after(cap);
+window.v23Devices=ds=>{cache=ds;loaded=true;window.v23HasDevices=ds.length>0;if(selected.size>1)groupMode=true;render()};
+const oldShow=show;show=function(n){oldShow(n);updateMenuActive();document.body.dataset.currentTab=n;renderStatus(targets());if(n==='time')veLich().catch(()=>{})};
+$('lang').addEventListener('change',()=>{navLabel();savedTerms();render(true)});
+navLabel();render(true);show(tab);
+if(local)api('system').then(r=>{$('lkTxt').textContent=r.phone;$('phoneQR').textContent=r.phone;$('qr').src=r.qr}).catch(()=>{});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&only){e.preventDefault();exitRemoteOnly();return}if(e.target.closest?.('.remote-focus-toggle'))return;if(tab!=='remote'||!selected.size||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable=true],button:not(.remote button)')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+const keys={ArrowUp:'DPAD_UP',ArrowDown:'DPAD_DOWN',ArrowLeft:'DPAD_LEFT',ArrowRight:'DPAD_RIGHT',Enter:'DPAD_CENTER',Backspace:'BACK',Escape:'BACK'};if(keys[e.key]){e.preventDefault();press(keys[e.key])}});
+}
+</script>
+<script>
+// Cài đặt quét: gợi ý dải phổ biến, nhưng chỉ quét khi người dùng chọn.
+let scanConfig=null;
+const rangeValues=()=>$('daiR').value.split(/[,;\s]+/).filter(Boolean);
+function drawScanConfig(c,fill=false){
+  scanConfig=c;
+  if(fill)$('daiR').value=c.ranges.join(', ');
+  $('scanLanHint').textContent=scanText('Dải LAN tự nhận diện: ','Detected local ranges: ')+(c.local_networks.join(', ')||'—');
+  $('scanPresets').replaceChildren(...c.suggested.map(n=>{
+    const b=document.createElement('button');b.type='button';b.textContent='+ '+n;b.disabled=scanBusy;
+    b.onclick=()=>{const ds=rangeValues();if(!ds.includes(n))$('daiR').value=[...ds,n].join(', ')};return b;
+  }));
+}
+async function saveRanges(requireExtra=false){
+  const ranges=rangeValues();
+  if(requireExtra&&!ranges.length)throw Error(scanText('Chọn hoặc nhập ít nhất một dải IP bổ sung.','Choose or enter at least one extra range.'));
+  const c=await api('scan/settings','POST',{ranges});
+  drawScanConfig(c,true);
+  $('daiM').textContent=scanText('✓ Đã lưu dải IP.','✓ Ranges saved.');
+  return c;
+}
+async function loadScanConfig(){
+  try{const before=$('daiR').value,c=await api('scan/settings');drawScanConfig(c,!scanBusy&&$('daiR').value===before)}
+  catch(e){$('daiM').textContent=tr(e.message)}
+}
+function labelScan(){
+  $('scan').textContent=scanText('🔍 Quét LAN hiện tại','🔍 Scan current LAN');
+  $('scanExtraTitle').textContent=scanText('🌐 Quét thêm dải IP','🌐 Scan additional ranges');
+  $('scanNetworkHelp').textContent=scanText('Chỉ dùng với mạng được phép truy cập. Khác subnet cần router/firewall cho phép kết nối.','Only scan authorized networks. Routing and firewall must allow connections across subnets.');
+  $('scanInputLabel').textContent=scanText('Dải IP bổ sung (CIDR)','Additional IP ranges (CIDR)');
+  $('scanFormatHelp').textContent=scanText('Ngăn cách bằng dấu phẩy; /24 quét 254 IP, /32 quét một IP. Tối đa 8 dải và 2.048 IP mỗi lượt.','Separate by commas; /24 scans 254 IPs, /32 one IP. Up to 8 ranges and 2,048 IPs per scan.');
+  $('scanWide').textContent=scanText('🔍 Quét LAN + dải bổ sung','🔍 Scan LAN + extra ranges');
+  $('daiS').textContent=scanText('Lưu dải IP','Save ranges');
+  if(scanConfig)drawScanConfig(scanConfig);
+}
+$('dai').addEventListener('toggle',()=>{if($('dai').open&&!scanConfig&&!scanBusy)loadScanConfig()});
+$('daiS').onclick=()=>run(async()=>{if(scanBusy)return;scanBusy=true;scanControls(true);try{await saveRanges()}catch(e){$('daiM').textContent='⚠ '+tr(e.message)}finally{scanBusy=false;scanControls(false)}});
+$('lang').addEventListener('change',labelScan);labelScan();
+</script>
+</body></html>
